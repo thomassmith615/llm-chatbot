@@ -1,0 +1,65 @@
+FIELD_TAG,TITLE,DESCRIPTION
+ALARM_THRESHOLD,Alarm Threshold,Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)
+AUTO_RECOVERY,Auto Recovery,Enable automatic recovery from faults without operator intervention
+BATCH_SIZE,Batch Size,Number of units produced in a single production batch
+BLADE_SPEED,Blade Speed,Rotational speed of cutting blade in RPM
+CALIBRATION,Calibration,Calibration schedule and technician information for the machine
+CATEGORY,Category,Type category of machine model (EXTRUDER/CUTTER/PACKAGER)
+CONVEYOR_SPEED,Conveyor Speed,Speed of packaging conveyor belt in meters per minute
+COOLANT_FLOW,Coolant Flow,Coolant flow rate for cutting operations in liters per minute
+CUTTING_DEPTH,Cutting Depth,Depth of cut in millimeters
+CYCLE_TIME_SECONDS,Cycle Time,Time required to complete one production cycle in seconds
+DIMENSION_TOLERANCE,Dimension Tolerance,Acceptable deviation from target dimensions in millimeters
+ENABLE_METRICS,Enable Metrics,Collect and report production metrics and statistics
+ENABLE_TELEMETRY,Enable Telemetry,Send real-time machine data to monitoring systems
+EXTRUDER_SETTINGS,Extruder Settings,Temperature and pressure settings for extrusion process
+FACILITY,Facility,Physical building location of the production line
+LAST_DATE,Last Calibration Date,Date when machine was last calibrated
+LINE,Production Line,Complete production line configuration
+LOG_LEVEL,Log Level,Verbosity of system logging (ERROR/WARN/INFO/DEBUG)
+MACHINE,Machine,Individual manufacturing machine configuration
+MACHINES,Machines,Collection of all manufacturing machines
+MACHINE_MODELS,Machine Models,Catalog of machine model specifications
+MACHINE_SEQUENCE,Machine Sequence,Ordered list of machines in the production line
+MANUFACTURER,Manufacturer,Company that manufactured this machine model
+MATERIAL_PRIMARY,Primary Material,Main raw material used in production
+MATERIAL_SECONDARY,Secondary Material,Additive or filler material used in production
+MAINTENANCE_HOURS,Maintenance Hours,Operating hours remaining until next scheduled maintenance
+MAX_BLADE_SPEED,Max Blade Speed,Maximum safe blade rotation speed in RPM
+MAX_CONVEYOR_SPEED,Max Conveyor Speed,Maximum safe conveyor speed
+MAX_CUTTING_DEPTH,Max Cutting Depth,Maximum cutting depth capability in millimeters
+MAX_PRESSURE,Max Pressure,Maximum operating pressure rating in PSI
+MAX_SEAL_TEMPERATURE,Max Seal Temperature,Maximum safe sealing temperature in Celsius
+MAX_SPEED_RPM,Max Speed,Maximum safe rotational speed in RPM
+MAX_TEMPERATURE,Max Temperature,Maximum safe operating temperature in Celsius
+MODEL,Machine Model,Machine model specifications and capabilities
+MODEL_REF,Model Reference,Reference to the machine model specification
+MTBF_HOURS,Mean Time Between Failures,Average operating hours between failures
+NAME,Name,Unique identifier name for this object
+NEXT_DUE,Next Calibration Due,Date when next calibration is required
+PACKAGES_PER_MINUTE,Packaging Rate,Number of packages produced per minute
+POWER_CONSUMPTION_KW,Power Consumption,Electrical power consumption in kilowatts
+PRESSURE,Pressure,Operating pressure setpoint in PSI
+PRESSURE_LIMIT,Pressure Limit,Maximum allowable operating pressure in PSI
+PRODUCT_CODE,Product Code,Unique code identifying the product type
+PRODUCTION_LINES,Production Lines,Collection of all production line configurations
+QUALITY_CHECKS,Quality Checks,Quality control parameters and tolerances
+QUALITY_THRESHOLD,Quality Threshold,Minimum acceptable quality percentage for production
+RECIPE,Recipe,Product recipe with materials and process parameters
+RECIPES,Recipes,Collection of all production recipes
+SEAL_TEMPERATURE,Seal Temperature,Heat sealing temperature in Celsius
+SHIFT_HOURS,Shift Hours,Operating hours per production shift
+SPEED,Speed,Operating speed in RPM
+SPEED_RPM,Speed (RPM),Rotational speed in revolutions per minute
+STEP,Sequence Step,Individual machine in production sequence
+TARGET_OUTPUT_UNITS,Target Output,Target number of units to produce per shift
+TECHNICIAN,Technician,Assigned maintenance technician identifier
+TEMPERATURE,Temperature,Operating temperature setpoint in Celsius
+TEMPERATURE_SETPOINT,Temperature Setpoint,Target operating temperature in Celsius
+TYPE,Type,Classification type of this object (PRIMARY/SECONDARY/OVERFLOW/etc)
+VERSION,Version,Recipe version number
+VISUAL_INSPECTION,Visual Inspection,Enable manual visual quality inspection
+WARRANTY_MONTHS,Warranty Period,Length of manufacturer warranty in months
+WEIGHT_TOLERANCE,Weight Tolerance,Acceptable weight deviation from target in grams
+LABEL_POSITION_X,Label X Position,Horizontal label placement position in millimeters
+LABEL_POSITION_Y,Label Y Position,Vertical label placement position in millimeters

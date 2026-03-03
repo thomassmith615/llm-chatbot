@@ -1,196 +1,138 @@
-### Example Session
+# Natural Language XML Configuration Assistant
+
+A conversational AI tool for modifying complex XML configuration files through plain English — no XML knowledge required.
+
+Built to solve a real problem: large simulation environments can have hundreds of configuration files with thousands of fields. Operators shouldn't need to know XML paths to change a logging level.
+
+---
+
+## What It Does
+
+You chat with it. It edits XML.
 
 ```
-You: show more outputs for radarYou: show more outputs for radar```
-
-## Usage
-
-### Example Session
+You: increase logging for all production lines
+Assistant: I'll set Log Level to DEBUG for 3 objects (LineA, LineB, LineC_Overflow) in production_lines.xml.
+Apply these changes? (yes/no): yes
+  ✅ Applied to production_lines.xml
+```
 
 ```
-You: show more outputs for radar# Simulator Input Assistant
+You: set extruder temperature to 250 for all machines in Building_North
+Assistant: I'll set Temperature Setpoint to 250 for 2 objects (Extruder_A1, Extruder_A2) in machines.xml.
+Apply these changes? (yes/no): yes
+```
 
-An LLM-powered chat interface for modifying complex XML simulation configuration files using natural language.
+The assistant understands natural references like "both extruders," "all lines in Building_North," and "the packager" — resolving them to exact XPath selectors without hardcoded rules.
 
-## Ultimate Goal
-
-Enable non-technical users to modify complex simulation configurations through natural conversation, without needing to:
-- Understand XML syntax
-- Know field names or file structure  
-- Remember configuration locations
-- Write code or scripts
-
-Users interact with a chatbot that understands requests like:
-- "increase radar sensitivity for long range targets"
-- "show me more debug outputs"
-- "set the backup system to use RadarB"
-
-The system translates these to precise XML modifications automatically.
-
-## Key Constraints & Design Decisions
-
-### 1. **Stateless Architecture**
-- **NO database** tracking user changes or chat history
-- **NO persistent session storage**
-- Diff computed fresh each session by comparing files to defaults
-- Closing/reopening chat restarts from current file state
-- Rationale: Simplifies deployment, eliminates sync issues, naturally handles concurrent users
-
-### 2. **Scalability to Millions of Fields**
-- Must handle **100,000+ XML files** with **1,000,000+ unique field names**
-- Cannot send all fields to LLM (would exceed context limits)
-- Solution: Intelligent field matching
-  - Extract keywords from user prompt
-  - Score/rank fields by relevance
-  - Send only top 50-100 fields to LLM
-  - Reduces context from gigabytes to kilobytes
-- Future: Vector embeddings for semantic search
-
-### 3. **User Abstraction Layer**
-- Users NEVER see raw XML field names (e.g., "MAX_POWER")
-- All interaction uses friendly names from fields.csv (e.g., "Max Power")
-- fields.csv is the **single source of truth** for user-facing terminology
-- LLM translates between user language and XML tags
-- Rationale: Decouples UI from XML implementation, enables non-technical users
-
-### 4. **Multi-User Support**
-- Same backend serves multiple users concurrently
-- Users identified by: [username, input_file_path, request_prompt]
-- Each request is independent - no shared state between users
-- Rationale: Stateless design naturally supports multi-tenancy
-
-### 5. **Session Management**
-- Session scope: From opening chat to closing it
-- On session start:
-  - Load user's input files
-  - Diff against selected defaults
-  - Build object/field index
-- During session:
-  - Context refreshes after each change
-  - No memory of previous conversations
-- On session end:
-  - Nothing persisted (changes already in files)
-- Rationale: File state IS the source of truth
+---
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                         User                                │
-│              (Natural language prompts)                     │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   main.py (Chat Loop)                       │
-│  - Accept prompts                                           │
-│  - Show proposed changes                                    │
-│  - Confirm before applying                                  │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Context Building (get_context)                 │
-│  - Diff input vs defaults  ───────────┐                     │
-│  - Index XML objects       ───────┐   │                     │
-│  - Match relevant fields   ───┐   │   │                     │
-└───────────────────────────────┼───┼───┼─────────────────────┘
-                                │   │   │
-                 ┌──────────────┘   │   │
-                 │  ┌───────────────┘   │
-                 │  │  ┌────────────────┘
-                 ▼  ▼  ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    LLM (Ollama)                             │
-│  Input:                                                     │
-│    - User prompt                                            │
-│    - Relevant fields (titles + descriptions)                │
-│    - Available objects (sensors, models, etc.)              │
-│    - Current diff state                                     │
-│  Output:                                                    │
-│    - Operations (JSON)  OR                                  │
-│    - Clarifying question                                    │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│           Operation Pipeline                                │
-│  1. Parse JSON       (intent_parser.py)                     │
-│  2. Validate         (operation_resolver.py)                │
-│  3. Apply to XML     (operation_applier.py)                 │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  XML Files (Modified)                       │
-│  - input_files/<file.xml>                                   │
-└─────────────────────────────────────────────────────────────┘
+User Prompt
+    │
+    ▼
+Context Builder
+    ├── Diff engine (what's changed from defaults)
+    ├── Object indexer (what entities exist in XML)
+    └── Field matcher (relevant fields for this prompt)
+    │
+    ▼
+Ollama LLM (local)
+    │  Input: prompt + relevant fields + object index + diff state
+    │  Output: structured JSON operations OR clarifying question
+    │
+    ▼
+Operation Pipeline
+    ├── JSON parser (handles malformed LLM output gracefully)
+    ├── Schema validator
+    └── XPath-based XML applier (modifies all matching nodes)
 ```
+
+**Key design decisions:**
+
+**Stateless by design.** No database, no session storage. The diff between `input_files/` and `defaults/` *is* the state. Closing and reopening the chat picks up exactly where the files are. This makes it trivially deployable and safe to run concurrently.
+
+**Scales to millions of fields.** Rather than dumping the entire field catalog into the LLM context (impossible at scale), the field matcher extracts keywords from the prompt and scores/ranks fields by relevance, sending only the top ~50 to the LLM. A 1M-field catalog becomes a ~50KB context window.
+
+**LLM handles ambiguity, not code.** There's no slot-filling logic, no hardcoded entity resolution. If you say "both," the LLM reads conversation history, looks at the object index, and generates an XPath like `//LINE` that matches everything. This scales to any domain without rewriting business logic.
+
+**User abstraction layer.** Users interact entirely through human-readable field names ("Log Level," "Temperature Setpoint"). The fields.csv catalog maps these to XML tags. The LLM translates between them — users never see raw XML.
+
+---
+
+## Stack
+
+- **Python 3.9+**
+- **Ollama** — local LLM inference (llama3 by default, swappable)
+- **lxml** — XPath-based XML parsing and mutation
+- **requests** — Ollama API communication
+
+No cloud dependencies. Runs entirely on-premise, which matters for simulation environments with sensitive configuration data.
+
+---
 
 ## Project Structure
 
 ```
-sim-input-assistant/
-├── main.py                      # Interactive chat interface
-├── logging_config.py            # Logging setup
-├── requirements.txt             # Python dependencies
-│
-├── llm/                         # LLM interaction
-│   ├── ollama_client.py         # Ollama API client
-│   └── intent_parser.py         # Parse LLM JSON responses
-│
-├── discovery/                   # Context building
-│   ├── field_matcher.py         # Intelligent field search (scalability!)
-│   └── xml_object_index.py      # Index objects in XML files
-│
-├── diffing/                     # Stateless change tracking
-│   └── diff_engine.py           # Compute file diffs
-│
-├── operations/                  # Operation execution
-│   ├── operation_schema.py      # Define allowed operations
-│   ├── operation_resolver.py    # Validate operations
-│   └── operation_applier.py     # Modify XML files
-│
-├── output/                      # Generated artifacts
-│   └── fields.csv               # Field catalog (user maintains)
-│
-├── defaults/                    # Baseline configurations
-│   ├── sensors.xml
-│   ├── models.xml
-│   └── systems.xml
-│
-└── input_files/                # User's working files
-    ├── <file.xml>
+├── main.py                        # Chat loop + session management
+├── llm/
+│   ├── ollama_client.py           # Ollama API client + prompt construction
+│   └── intent_parser.py           # Robust JSON parser (handles malformed LLM output)
+├── discovery/
+│   ├── field_matcher.py           # Keyword-based field relevance scoring
+│   ├── xml_object_index.py        # Indexes named entities across XML files
+│   └── xml_field_scanner.py       # Auto-generates fields.csv from XML
+├── diffing/
+│   └── diff_engine.py             # Stateless change tracking via file diff
+├── operations/
+│   ├── operation_schema.py        # Allowed operation types
+│   ├── operation_resolver.py      # Pre-execution validation
+│   └── operation_applier.py       # XPath-based XML mutation (multi-node aware)
+├── defaults/                      # Baseline XML files
+├── input_files/                   # Working XML files (user edits land here)
+└── output/
+    └── fields.csv                 # Field catalog: XML tags ↔ human-readable names
 ```
+
+---
 
 ## Setup
 
-### Prerequisites
-- Python 3.9+
-- Ollama (running locally)
+**Prerequisites:** Python 3.9+, [Ollama](https://ollama.ai)
 
-### Installation
-
-1. **Install Python dependencies:**
 ```bash
+# Install Python dependencies
 pip install -r requirements.txt
-```
 
-2. **Install and start Ollama:**
-```bash
-# Install Ollama (see https://ollama.ai)
+# Start Ollama and pull a model
 ollama serve
+ollama pull llama3  # in a separate terminal
 
-# Pull a model (in another terminal)
-ollama pull llama3
-```
-
-3. **Prepare your files:**
-   - Place baseline XML files in `defaults/`
-   - Copy to `input_files/` for editing
-   - Ensure `output/fields.csv` exists with your field catalog
-
-4. **Run the assistant:**
-```bash
+# Run
 python main.py
 ```
+
+Place your baseline XML files in `defaults/` and working copies in `input_files/`. The assistant auto-generates `output/fields.csv` on first run, which you can then edit to add friendly names and descriptions.
+
+---
+
+## Extending to a New Domain
+
+The system is domain-agnostic. Swapping in a different XML schema requires:
+
+1. Drop new XML files into `defaults/` and `input_files/`
+2. Run the field scanner to generate an initial `fields.csv`
+3. Optionally edit `fields.csv` to improve field descriptions
+
+No code changes needed. The LLM prompt, operation schema, and XPath applier all work against any well-formed XML.
+
+---
+
+## Limitations & Future Work
+
+- **Read queries** call Ollama in free-text mode rather than returning structured data — this works but could be more reliable with a dedicated retrieval path
+- **Field matching** uses keyword scoring; replacing it with vector embeddings would handle semantic similarity (e.g., "turn up the heat" → `TEMPERATURE_SETPOINT`)
+- **Operation set** currently supports `modify_field`; `add_block` and `remove_block` are defined in the schema but not yet implemented in the applier
+- **Multi-file operations** from a single prompt work, but the LLM must correctly infer file names from context — explicit file resolution would be more robust

@@ -133,23 +133,6 @@ def generate_summary(operations, field_index, context):
         return f"I'll {parts[0].lower()}."
     else:
         return "I'll make these changes:\n  " + "\n  ".join(parts)
-    """
-    Detect if this is a read-only query (explanation/info) vs modification.
-    
-    Args:
-        user_input: User's prompt
-    
-    Returns:
-        bool: True if this is asking for information, not modifications
-    """
-    read_keywords = [
-        "what is", "what are", "what's", "how is", "how are", "show me",
-        "tell me", "explain", "describe", "list", "display", "view",
-        "configured", "setup", "current", "status", "about"
-    ]
-    
-    user_lower = user_input.lower()
-    return any(keyword in user_lower for keyword in read_keywords)
 
 
 def generate_explanation(user_prompt, context, field_index):
@@ -235,65 +218,6 @@ Respond in friendly, conversational prose. No JSON, no operations - just explana
     except Exception as e:
         logging.error(f"Failed to generate explanation: {e}")
         return f"I had trouble generating an explanation. Error: {e}"
-    """
-    Convert operations to natural language using field titles.
-    Shows WHICH objects will be affected, not just XPath.
-    
-    Args:
-        operations: List of operation dicts
-        field_index: Field catalog for tag->title lookup
-        context: Session context (to look up which objects match XPath)
-    
-    Returns:
-        str: Human-friendly description
-    """
-    if not operations:
-        return "No changes to make."
-    
-    # Check if LLM is asking a question
-    if len(operations) == 1 and operations[0].get("op") == "clarify":
-        return operations[0].get("question", "Could you provide more details?")
-    
-    # Build field lookup
-    field_lookup = {f["tag"]: f["title"] for f in field_index}
-    
-    parts = []
-    for op in operations:
-        if op["op"] == "modify_field":
-            field_tag = op.get("field", "")
-            field_title = field_lookup.get(field_tag, field_tag)
-            
-            # Figure out which objects will be affected by this XPath
-            selector_path = op.get("selector", {}).get("path", "")
-            file_name = op.get("file", "")
-            
-            # Find matching objects from context
-            matching_objects = []
-            for obj in context["objects"]:
-                if obj.get("file") == file_name:
-                    # Simple heuristic: check if object tag is in XPath
-                    # For //SYSTEM, we want to show MainSystem and BackupSystem
-                    if obj.get("tag") in selector_path or selector_path == f"//{obj.get('tag')}":
-                        if obj.get("name"):
-                            matching_objects.append(obj["name"])
-            
-            # Build description
-            if matching_objects:
-                if len(matching_objects) == 1:
-                    desc = f"Set {field_title} to {op['value']} for {matching_objects[0]} in {file_name}"
-                else:
-                    objects_str = ", ".join(matching_objects)
-                    desc = f"Set {field_title} to {op['value']} for {len(matching_objects)} objects ({objects_str}) in {file_name}"
-            else:
-                # Fallback if we can't determine objects
-                desc = f"Set {field_title} to {op['value']} in {file_name} (XPath: {selector_path})"
-            
-            parts.append(desc)
-    
-    if len(parts) == 1:
-        return f"I'll {parts[0].lower()}."
-    else:
-        return "I'll make these changes:\n  " + "\n  ".join(parts)
 
 
 def handle_request(user_input, history, context, field_csv, input_dir):
@@ -426,23 +350,34 @@ def interactive_session(input_dir, default_dir, field_csv):
         # If we have operations, ask for confirmation
         if operations:
             # Filter to actual modification operations
-            modify_ops = [op for op in operations if op["op"] == "modify_field"]
-            
+            modify_ops = [op for op in operations if op.get("op") == "modify_field"]
+
             if not modify_ops:
                 continue
-            
+
+            # Validate every operation before asking, so nobody is asked to
+            # approve a change that cannot be applied, and a batch with one bad
+            # operation changes nothing rather than half the files.
+            try:
+                resolve_operations(modify_ops, input_dir)
+            except ValueError as e:
+                print(f"Not applied: {e}\n")
+                logging.error(f"Rejected operations: {e}")
+                history.append({
+                    "role": "system",
+                    "content": f"Proposed change rejected by validation: {e}"
+                })
+                continue
+
             # Ask for confirmation
             confirm = input("Apply these changes? (yes/no): ").strip().lower()
-            
+
             if confirm in ["yes", "y"]:
                 # Apply operations
                 results = []
                 for op in modify_ops:
                     xml_path = os.path.join(input_dir, op["file"])
                     try:
-                        # Validate operation
-                        resolve_operations([op])
-                        
                         # Apply to file
                         apply_operations(xml_path, [op])
                         results.append(f"✅ Applied to {op['file']}")

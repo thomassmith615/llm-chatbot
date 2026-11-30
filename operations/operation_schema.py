@@ -27,6 +27,11 @@ ALLOWED_OPERATIONS = {
     "remove_reference" # Remove a reference
 }
 
+# Keys each implemented operation must carry
+REQUIRED_FIELDS = {
+    "modify_field": ("file", "selector", "field", "value"),
+}
+
 def validate_operation(op):
     """
     Validate that an operation conforms to the schema.
@@ -56,7 +61,17 @@ def validate_operation(op):
     # Check that operation type is allowed
     if op["op"] not in ALLOWED_OPERATIONS:
         raise ValueError(f"Unsupported operation: {op['op']}")
-    
+
+    # modify_field is the one operation the applier implements, so it is the
+    # one whose shape is checked here. A missing key used to surface as a
+    # KeyError halfway through applying.
+    if op["op"] == "modify_field":
+        missing = [key for key in REQUIRED_FIELDS["modify_field"] if key not in op]
+        if missing:
+            raise ValueError(f"modify_field is missing {', '.join(missing)}")
+        if not isinstance(op["selector"], dict) or not op["selector"].get("path"):
+            raise ValueError("modify_field needs a selector with an XPath 'path'")
+
     # Could add more specific validation here:
     # - Check required fields for each operation type
     # - Validate field types (string, int, etc.)

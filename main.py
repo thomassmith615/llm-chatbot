@@ -12,6 +12,7 @@ Key design principles:
 import os
 import logging
 import requests
+from lxml import etree
 from logging_config import setup_logging
 
 from discovery.xml_object_index import index_objects
@@ -71,10 +72,30 @@ def format_conversation_history(history):
     return "\n".join(lines)
 
 
-def generate_summary(operations, field_index, context):
+def matched_names(input_dir, file_name, selector_path, field_tag):
+    """
+    Names of the objects an XPath will actually change, read from the file.
+
+    The summary is what the user approves, so it is computed by running the
+    selector rather than guessed: the earlier heuristic counted every object
+    whose tag appeared anywhere in the XPath, so //MACHINE[NAME='Packager_C1']
+    was described as changing all four machines.
+    """
+    tree = etree.parse(os.path.join(input_dir, file_name))
+    return [
+        node.findtext("NAME") or tree.getpath(node)
+        for node in tree.xpath(selector_path)
+        if hasattr(node, "find") and node.find(field_tag) is not None
+    ]
+
+
+def generate_summary(operations, field_index, context, input_dir=None):
     """
     Convert operations to natural language using field titles.
     Shows WHICH objects will be affected, not just XPath.
+
+    With input_dir, the objects are found by evaluating each selector against
+    its file; operations reaching here have already been validated.
     """
     if not operations:
         return "No changes to make."
@@ -104,14 +125,18 @@ def generate_summary(operations, field_index, context):
             selector_path = op.get("selector", {}).get("path", "")
             file_name = op.get("file", "")
             
-            # Find matching objects from context
-            matching_objects = []
-            for obj in context["objects"]:
-                if obj.get("file") == file_name:
-                    # Simple heuristic: check if object tag is in XPath
-                    if obj.get("tag") in selector_path or selector_path == f"//{obj.get('tag')}":
-                        if obj.get("name"):
-                            matching_objects.append(obj["name"])
+            if input_dir is not None:
+                matching_objects = matched_names(input_dir, file_name, selector_path, field_tag)
+            else:
+                # Without the files, fall back to the object index: an object
+                # whose tag appears in the XPath. Approximate, and only used
+                # where no input directory is known.
+                matching_objects = []
+                for obj in context["objects"]:
+                    if obj.get("file") == file_name:
+                        if obj.get("tag") in selector_path or selector_path == f"//{obj.get('tag')}":
+                            if obj.get("name"):
+                                matching_objects.append(obj["name"])
             
             # Build description
             if matching_objects:
@@ -130,7 +155,10 @@ def generate_summary(operations, field_index, context):
         return "I'm not sure how to help with that. Could you rephrase?"
     
     if len(parts) == 1:
-        return f"I'll {parts[0].lower()}."
+        # Only the leading "Set" is lowered. Lowering the whole sentence showed
+        # the value DEBUG as "debug" and Extruder_A1 as "extruder_a1", which is
+        # not what would be written.
+        return f"I'll {parts[0][:1].lower()}{parts[0][1:]}."
     else:
         return "I'll make these changes:\n  " + "\n  ".join(parts)
 
@@ -285,7 +313,7 @@ def handle_request(user_input, history, context, field_csv, input_dir):
             logging.error(f"Rejected operations: {e}")
             return None, f"I can't apply that: {e}. Nothing was changed.", field_index
 
-    summary = generate_summary(operations, field_index, context)
+    summary = generate_summary(operations, field_index, context, input_dir)
     
     return operations, summary, field_index
 

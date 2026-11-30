@@ -134,3 +134,38 @@ def test_an_unavailable_model_is_reported_not_crashed_on(workdir, monkeypatch):
 
     assert operations is None
     assert "did not answer" in text
+
+def test_the_summary_shows_values_and_names_exactly_as_they_will_be_written(workdir):
+    import main
+
+    op = {
+        "op": "modify_field",
+        "file": "machines.xml",
+        "selector": {"path": "//MACHINE[NAME='Packager_C1']"},
+        "field": "LOG_LEVEL",
+        "value": "DEBUG",
+    }
+    fields = [{"tag": "LOG_LEVEL", "title": "Log Level"}]
+    context = {"objects": [{"file": "machines.xml", "tag": "MACHINE", "name": "Packager_C1"}]}
+
+    assert main.generate_summary([op], fields, context) == (
+        "I'll set Log Level to DEBUG for Packager_C1 in machines.xml."
+    )
+
+def test_the_summary_names_only_the_objects_the_selector_matches(workdir):
+    # The heuristic this replaced listed every MACHINE for this selector,
+    # because the tag appears in the XPath text.
+    import main
+
+    op = {
+        "op": "modify_field",
+        "file": "machines.xml",
+        "selector": {"path": "//MACHINE[NAME='Packager_C1']"},
+        "field": "LOG_LEVEL",
+        "value": "DEBUG",
+    }
+    fields = [{"tag": "LOG_LEVEL", "title": "Log Level"}]
+
+    summary = main.generate_summary([op], fields, _context(workdir), workdir)
+
+    assert summary == "I'll set Log Level to DEBUG for Packager_C1 in machines.xml."

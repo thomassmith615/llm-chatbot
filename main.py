@@ -17,7 +17,7 @@ from logging_config import setup_logging
 from discovery.xml_object_index import index_objects
 from discovery.field_matcher import build_field_context
 from diffing.diff_engine import diff_directories
-from llm.ollama_client import generate_operations, OLLAMA_BASE_URL, MODEL_NAME
+from llm.ollama_client import generate_operations, OLLAMA_BASE_URL, MODEL_NAME, OLLAMA_TIMEOUT
 from llm.intent_parser import parse_llm_output
 from operations.operation_resolver import resolve_operations
 from operations.operation_applier import apply_operations
@@ -211,7 +211,7 @@ Respond in friendly, conversational prose. No JSON, no operations - just explana
                 "prompt": explanation_prompt,
                 "stream": False
             },
-            timeout=60
+            timeout=OLLAMA_TIMEOUT
         )
         result = response.json()
         return result.get("response", "I couldn't generate an explanation.")
@@ -250,23 +250,41 @@ def handle_request(user_input, history, context, field_csv, input_dir):
     conversation_context = format_conversation_history(history)
     logging.debug(f"Conversation context being sent to LLM:\n{conversation_context}")
     
-    llm_response = generate_operations(
-        user_prompt=user_input,
-        diff_context=context["diffs"],
-        field_context=field_context,
-        object_index=context["objects"][:20],
-        conversation_history=conversation_context
-    )
-    
+    # A slow or stopped model is an ordinary failure, not a reason to end the
+    # session with a traceback.
+    try:
+        llm_response = generate_operations(
+            user_prompt=user_input,
+            diff_context=context["diffs"],
+            field_context=field_context,
+            object_index=context["objects"][:20],
+            conversation_history=conversation_context
+        )
+    except RuntimeError as e:
+        logging.error(f"Model request failed: {e}")
+        return None, f"The model did not answer ({e}). Nothing was changed.", field_index
+
     try:
         operations = parse_llm_output(llm_response)
     except Exception as e:
         logging.error(f"Failed to parse LLM output: {e}")
         return None, f"Sorry, I had trouble understanding. Error: {e}", field_index
-    
+
     if not operations:
         return None, "I'm not sure what to do. Could you clarify?", field_index
-    
+
+    # Validated here, before the summary is built from them: a proposal the
+    # model got wrong (no value, a field that does not exist, a file outside
+    # input_files) is reported instead of crashing the summary or being offered
+    # for approval.
+    modify_ops = [op for op in operations if op.get("op") == "modify_field"]
+    if modify_ops:
+        try:
+            resolve_operations(modify_ops, input_dir)
+        except ValueError as e:
+            logging.error(f"Rejected operations: {e}")
+            return None, f"I can't apply that: {e}. Nothing was changed.", field_index
+
     summary = generate_summary(operations, field_index, context)
     
     return operations, summary, field_index
@@ -355,19 +373,8 @@ def interactive_session(input_dir, default_dir, field_csv):
             if not modify_ops:
                 continue
 
-            # Validate every operation before asking, so nobody is asked to
-            # approve a change that cannot be applied, and a batch with one bad
-            # operation changes nothing rather than half the files.
-            try:
-                resolve_operations(modify_ops, input_dir)
-            except ValueError as e:
-                print(f"Not applied: {e}\n")
-                logging.error(f"Rejected operations: {e}")
-                history.append({
-                    "role": "system",
-                    "content": f"Proposed change rejected by validation: {e}"
-                })
-                continue
+            # Already validated as a batch in handle_request, so nobody is asked
+            # to approve a change that cannot be applied.
 
             # Ask for confirmation
             confirm = input("Apply these changes? (yes/no): ").strip().lower()

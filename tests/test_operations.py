@@ -97,3 +97,40 @@ def test_malformed_model_output_is_normalised_to_a_list():
     ]
     with pytest.raises(RuntimeError):
         parse_llm_output("not json")
+
+
+def _context(workdir):
+    import main
+
+    return main.get_context(workdir, os.path.join(os.path.dirname(__file__), "..", "defaults"))
+
+
+FIELDS = os.path.join(os.path.dirname(__file__), "..", "output", "fields.csv")
+
+
+def test_a_model_reply_missing_a_value_is_reported_not_crashed_on(workdir, monkeypatch):
+    # Seen with a real model: an operation without "value" used to raise a
+    # KeyError inside the summary and end the session.
+    import main
+
+    reply = '[{"op": "modify_field", "file": "machines.xml", "selector": {"path": "//MACHINE"}, "field": "LOG_LEVEL"}]'
+    monkeypatch.setattr(main, "generate_operations", lambda **_: reply)
+
+    operations, text, _ = main.handle_request("set the log level", [], _context(workdir), FIELDS, workdir)
+
+    assert operations is None
+    assert "Nothing was changed" in text
+
+
+def test_an_unavailable_model_is_reported_not_crashed_on(workdir, monkeypatch):
+    import main
+
+    def unavailable(**_):
+        raise RuntimeError("LLM service unavailable: timed out")
+
+    monkeypatch.setattr(main, "generate_operations", unavailable)
+
+    operations, text, _ = main.handle_request("set the log level", [], _context(workdir), FIELDS, workdir)
+
+    assert operations is None
+    assert "did not answer" in text

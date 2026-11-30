@@ -24,6 +24,8 @@ import requests
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_URL = f"{OLLAMA_BASE_URL}/api/generate"  # Generation endpoint
 MODEL_NAME = os.environ.get("OLLAMA_MODEL", "llama3:latest")  # Must match 'ollama list'
+# Seconds to wait for an answer. A first request also loads the model.
+OLLAMA_TIMEOUT = float(os.environ.get("OLLAMA_TIMEOUT", "180"))
 
 def generate_operations(user_prompt, diff_context, field_context, object_index, conversation_history=""):
     """
@@ -149,7 +151,7 @@ Generate operations (PREFERRED) or ask ONE clarifying question (RARE)."""
         logging.info(f"Calling Ollama at {OLLAMA_URL} with model {MODEL_NAME}")
         
         # Make HTTP POST request to Ollama
-        response = requests.post(OLLAMA_URL, json=payload, timeout=60)
+        response = requests.post(OLLAMA_URL, json=payload, timeout=OLLAMA_TIMEOUT)
         
         logging.debug(f"Response status: {response.status_code}")
         

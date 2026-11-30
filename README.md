@@ -1,138 +1,139 @@
 # Natural Language XML Configuration Assistant
 
-A conversational AI tool for modifying complex XML configuration files through plain English — no XML knowledge required.
+A command-line assistant that edits XML configuration files from plain English.
+A local model turns a request into structured edit operations; the operations
+are validated against the files, described back in plain language, and applied
+only when you say yes.
 
-Built to solve a real problem: large simulation environments can have hundreds of configuration files with thousands of fields. Operators shouldn't need to know XML paths to change a logging level.
+**Status.** A working prototype for one operation, `modify_field`, against any
+well-formed XML. It runs entirely on your machine through Ollama. The bundled
+fixture is a small manufacturing simulation: four machines, three production
+lines, recipes and machine models, with a 64-field catalog.
 
----
+## Example
 
-## What It Does
-
-You chat with it. It edits XML.
-
-```
-You: increase logging for all production lines
-Assistant: I'll set Log Level to DEBUG for 3 objects (LineA, LineB, LineC_Overflow) in production_lines.xml.
-Apply these changes? (yes/no): yes
-  ✅ Applied to production_lines.xml
-```
+A recorded session against the bundled fixture, with `qwen3.5:4b` through local
+Ollama:
 
 ```
-You: set extruder temperature to 250 for all machines in Building_North
+You: set Temperature Setpoint to 250 for both extruders
 Assistant: I'll set Temperature Setpoint to 250 for 2 objects (Extruder_A1, Extruder_A2) in machines.xml.
 Apply these changes? (yes/no): yes
+  ✅ Applied to machines.xml
 ```
 
-The assistant understands natural references like "both extruders," "all lines in Building_North," and "the packager" — resolving them to exact XPath selectors without hardcoded rules.
-
----
-
-## Architecture
-
-```
-User Prompt
-    │
-    ▼
-Context Builder
-    ├── Diff engine (what's changed from defaults)
-    ├── Object indexer (what entities exist in XML)
-    └── Field matcher (relevant fields for this prompt)
-    │
-    ▼
-Ollama LLM (local)
-    │  Input: prompt + relevant fields + object index + diff state
-    │  Output: structured JSON operations OR clarifying question
-    │
-    ▼
-Operation Pipeline
-    ├── JSON parser (handles malformed LLM output gracefully)
-    ├── Schema validator
-    └── XPath-based XML applier (modifies all matching nodes)
+```diff
+--- a/input_files/machines.xml
++++ b/input_files/machines.xml
+@@ -5,7 +5,7 @@
+     <TYPE>EXTRUDER</TYPE>
+-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>
++    <TEMPERATURE_SETPOINT>250</TEMPERATURE_SETPOINT>
+@@ -27,7 +27,7 @@
+     <TYPE>EXTRUDER</TYPE>
+-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>
++    <TEMPERATURE_SETPOINT>250</TEMPERATURE_SETPOINT>
 ```
 
-**Key design decisions:**
-
-**Stateless by design.** No database, no session storage. The diff between `input_files/` and `defaults/` *is* the state. Closing and reopening the chat picks up exactly where the files are. This makes it trivially deployable and safe to run concurrently.
-
-**Scales to millions of fields.** Rather than dumping the entire field catalog into the LLM context (impossible at scale), the field matcher extracts keywords from the prompt and scores/ranks fields by relevance, sending only the top ~50 to the LLM. A 1M-field catalog becomes a ~50KB context window.
-
-**LLM handles ambiguity, not code.** There's no slot-filling logic, no hardcoded entity resolution. If you say "both," the LLM reads conversation history, looks at the object index, and generates an XPath like `//LINE` that matches everything. This scales to any domain without rewriting business logic.
-
-**User abstraction layer.** Users interact entirely through human-readable field names ("Log Level," "Temperature Setpoint"). The fields.csv catalog maps these to XML tags. The LLM translates between them — users never see raw XML.
-
----
-
-## Stack
-
-- **Python 3.9+**
-- **Ollama** — local LLM inference (llama3 by default, swappable)
-- **lxml** — XPath-based XML parsing and mutation
-- **requests** — Ollama API communication
-
-No cloud dependencies. Runs entirely on-premise, which matters for simulation environments with sensitive configuration data.
-
----
-
-## Project Structure
+An ambiguous request gets a question instead of an edit:
 
 ```
-├── main.py                        # Chat loop + session management
-├── llm/
-│   ├── ollama_client.py           # Ollama API client + prompt construction
-│   └── intent_parser.py           # Robust JSON parser (handles malformed LLM output)
-├── discovery/
-│   ├── field_matcher.py           # Keyword-based field relevance scoring
-│   ├── xml_object_index.py        # Indexes named entities across XML files
-│   └── xml_field_scanner.py       # Auto-generates fields.csv from XML
-├── diffing/
-│   └── diff_engine.py             # Stateless change tracking via file diff
-├── operations/
-│   ├── operation_schema.py        # Allowed operation types
-│   ├── operation_resolver.py      # Pre-execution validation
-│   └── operation_applier.py       # XPath-based XML mutation (multi-node aware)
-├── defaults/                      # Baseline XML files
-├── input_files/                   # Working XML files (user edits land here)
-└── output/
-    └── fields.csv                 # Field catalog: XML tags ↔ human-readable names
+You: make it better
+Assistant: Which configuration aspect should be improved? For example: logging level,
+machine performance parameters, production efficiency, monitoring settings?
 ```
 
----
+A proposal that cannot apply is refused before you are asked to approve it:
 
-## Setup
+```
+Assistant: I can't apply that: XPath '//MACHINE[type='EXTRUDER']' matches nothing in machines.xml. Nothing was changed.
+```
 
-**Prerequisites:** Python 3.9+, [Ollama](https://ollama.ai)
+## Quick start
+
+Python 3.9 or newer, and [Ollama](https://ollama.com) with a model pulled.
 
 ```bash
-# Install Python dependencies
 pip install -r requirements.txt
-
-# Start Ollama and pull a model
-ollama serve
-ollama pull llama3  # in a separate terminal
-
-# Run
+ollama pull llama3                 # or set OLLAMA_MODEL to one you have
 python main.py
 ```
 
-Place your baseline XML files in `defaults/` and working copies in `input_files/`. The assistant auto-generates `output/fields.csv` on first run, which you can then edit to add friendly names and descriptions.
+`OLLAMA_MODEL` (default `llama3:latest`), `OLLAMA_BASE_URL` (default
+`http://localhost:11434`) and `OLLAMA_TIMEOUT` in seconds (default 180; the
+first request also loads the model) are read from the environment. Type `reset`
+to clear the conversation and `quit` to leave.
 
----
+## How it works
 
-## Extending to a New Domain
+```
+Prompt
+  │
+  ▼
+Context builder
+  ├── diff of input_files/ against defaults/    (what has already changed)
+  ├── object index                              (named entities in the XML)
+  └── field matcher                             (the ~50 catalog fields most relevant to the prompt)
+  │
+  ▼
+Local model (Ollama)  →  JSON operations, or one clarifying question
+  │
+  ▼
+Validation, before anything is shown for approval
+  ├── shape: modify_field has file, selector, field and value
+  ├── file: resolves inside input_files/ and exists
+  └── XPath: compiles, matches something, and reaches the field
+  │
+  ▼
+Summary from the real XPath matches  →  yes / no  →  lxml applies the edit
+```
 
-The system is domain-agnostic. Swapping in a different XML schema requires:
+**No session store.** The diff between `input_files/` and `defaults/` is the
+state, so reopening the chat picks up where the files are.
 
-1. Drop new XML files into `defaults/` and `input_files/`
-2. Run the field scanner to generate an initial `fields.csv`
-3. Optionally edit `fields.csv` to improve field descriptions
+**Users speak in field titles.** `output/fields.csv` maps XML tags to readable
+names ("Temperature Setpoint" for `TEMPERATURE_SETPOINT`). The model translates
+between them; the user never needs an XPath.
 
-No code changes needed. The LLM prompt, operation schema, and XPath applier all work against any well-formed XML.
+**The model proposes; code decides.** Interpreting "both extruders" is left to
+the model, but nothing it returns is trusted: the file, selector and field are
+checked against the files on disk, and the summary you approve is computed by
+running the selector, not by asking the model what it meant.
 
----
+## Verification
 
-## Limitations & Future Work
+On Windows 10 with Python 3.12 through uv, branch `rc/portfolio-prep`:
 
-- **Read queries** call Ollama in free-text mode rather than returning structured data — this works but could be more reliable with a dedicated retrieval path
-- **Field matching** uses keyword scoring; replacing it with vector embeddings would handle semantic similarity (e.g., "turn up the heat" → `TEMPERATURE_SETPOINT`)
-- **Operation set** currently supports `modify_field`; `add_block` and `remove_block` are defined in the schema but not yet implemented in the applier
-- **Multi-file operations** from a single prompt work, but the LLM must correctly infer file names from context — explicit file resolution would be more robust
+| Check | Result |
+| --- | --- |
+| `python -m pytest tests` (no model needed) | 14 passed |
+| Live sessions against `qwen3.5:4b` (above) | approved edit with the diff shown; clarifying question; decline left the tree unchanged; an invalid XPath refused |
+
+The tests cover a valid edit changing exactly the matching elements, refusal of
+files outside `input_files/`, malformed or empty selectors, missing fields and
+incomplete operations, a batch with one bad operation, a model reply missing
+its value, an unavailable model, and the wording of the approval summary.
+
+## Extending to a new domain
+
+1. Put the baseline XML in `defaults/` and working copies in `input_files/`.
+2. Generate a starting catalog with
+   `python -c "from discovery.xml_field_scanner import scan_xml_fields; scan_xml_fields('input_files', 'output/fields.csv')"`.
+3. Edit `output/fields.csv` to give fields readable titles and descriptions.
+
+## Limitations
+
+- Only `modify_field` is implemented. The other operation names in
+  `operations/operation_schema.py` are accepted by the schema but not by the
+  applier.
+- Quality depends on the model. The 4B model used for the examples sometimes
+  answers "I'm not sure how to help" to a clear request, or writes an XPath with
+  the wrong case; validation catches the second, not the first.
+- Field matching is keyword scoring; "turn up the heat" will not find
+  `TEMPERATURE_SETPOINT`.
+- Read-only questions ("what is configured?") are answered in free text by the
+  model, not from structured data.
+- Tested only with the bundled fixture; behaviour on very large catalogs is a
+  design intent, not a measured result.
+- lxml rewrites the file it edits, which normalises formatting such as a
+  missing final newline.

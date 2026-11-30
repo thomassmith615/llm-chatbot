@@ -16,13 +16,14 @@ output field TAGS (e.g., "MAX_POWER") in operations.
 
 import json
 import logging
+import os
 import requests
 
 # Ollama configuration
-# Change these if your Ollama is running on different host/port or using different model
-OLLAMA_BASE_URL = "http://localhost:11434"  # Default Ollama endpoint
+# Override with OLLAMA_BASE_URL and OLLAMA_MODEL rather than editing the file
+OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_URL = f"{OLLAMA_BASE_URL}/api/generate"  # Generation endpoint
-MODEL_NAME = "llama3:latest"  # Must match what 'ollama list' shows
+MODEL_NAME = os.environ.get("OLLAMA_MODEL", "llama3:latest")  # Must match 'ollama list'
 
 def generate_operations(user_prompt, diff_context, field_context, object_index, conversation_history=""):
     """

@@ -9,10 +9,12 @@ Key design principles:
 - LLM generates correct XPath selectors for "all", "both", etc.
 """
 
+import json
 import os
 import logging
 import requests
 from lxml import etree
+from discovery.state_view import describe_state
 from logging_config import setup_logging
 
 from discovery.xml_object_index import index_objects
@@ -72,6 +74,22 @@ def format_conversation_history(history):
     return "\n".join(lines)
 
 
+def object_label(node, tree):
+    """
+    What the user calls the element an XPath matched: its own NAME, or for a
+    block inside a named object, that object's name and the block's tag
+    ("PremiumWidget EXTRUDER_SETTINGS"), never a positional path.
+    """
+    name = node.findtext("NAME")
+    if name:
+        return name
+    for ancestor in node.iterancestors():
+        owner = ancestor.findtext("NAME")
+        if owner:
+            return f"{owner} {node.tag}"
+    return tree.getpath(node)
+
+
 def matched_names(input_dir, file_name, selector_path, field_tag):
     """
     Names of the objects an XPath will actually change, read from the file.
@@ -83,10 +101,20 @@ def matched_names(input_dir, file_name, selector_path, field_tag):
     """
     tree = etree.parse(os.path.join(input_dir, file_name))
     return [
-        node.findtext("NAME") or tree.getpath(node)
+        object_label(node, tree)
         for node in tree.xpath(selector_path)
         if hasattr(node, "find") and node.find(field_tag) is not None
     ]
+
+
+def current_values(input_dir, file_name, selector_path, field_tag):
+    """The field's value now on each object the XPath matches, by name."""
+    tree = etree.parse(os.path.join(input_dir, file_name))
+    return {
+        object_label(node, tree): (node.findtext(field_tag) or "").strip()
+        for node in tree.xpath(selector_path)
+        if hasattr(node, "find") and node.find(field_tag) is not None
+    }
 
 
 def generate_summary(operations, field_index, context, input_dir=None):
@@ -138,6 +166,12 @@ def generate_summary(operations, field_index, context, input_dir=None):
                             if obj.get("name"):
                                 matching_objects.append(obj["name"])
             
+            # What each target is now, so a relative change can be checked at a
+            # glance: "Extruder_A2 (now 220)". Shown only when it differs.
+            now = current_values(input_dir, file_name, selector_path, field_tag) if input_dir is not None else {}
+            if now and any(value != str(op.get("value")) for value in now.values()):
+                matching_objects = [f"{name} (now {now[name]})" if name in now else name for name in matching_objects]
+
             # Build description
             if matching_objects:
                 if len(matching_objects) == 1:
@@ -271,8 +305,10 @@ def handle_request(user_input, history, context, field_csv, input_dir):
         return None, explanation, field_index
     
     # Normal modification flow
+    # A catalog of up to a hundred or so fields goes in whole: picking fields by
+    # keyword missed requests that describe a field instead of naming it.
     field_context, field_index = build_field_context(
-        user_input, field_csv, max_context_fields=50
+        user_input, field_csv, max_context_fields=120
     )
     
     conversation_context = format_conversation_history(history)
@@ -280,38 +316,58 @@ def handle_request(user_input, history, context, field_csv, input_dir):
     
     # A slow or stopped model is an ordinary failure, not a reason to end the
     # session with a traceback.
-    try:
-        llm_response = generate_operations(
+    state_view = describe_state(input_dir)
+
+    def ask(history_text):
+        return generate_operations(
             user_prompt=user_input,
             diff_context=context["diffs"],
             field_context=field_context,
             object_index=context["objects"][:20],
-            conversation_history=conversation_context
+            conversation_history=history_text,
+            state_view=state_view,
         )
-    except RuntimeError as e:
-        logging.error(f"Model request failed: {e}")
-        return None, f"The model did not answer ({e}). Nothing was changed.", field_index
 
-    try:
-        operations = parse_llm_output(llm_response)
-    except Exception as e:
-        logging.error(f"Failed to parse LLM output: {e}")
-        return None, f"Sorry, I had trouble understanding. Error: {e}", field_index
+    # Validated before the summary is built from them: a proposal the model got
+    # wrong (no value, a field that does not exist, a file outside input_files)
+    # is never offered for approval. The model is told what failed and gets one
+    # more try; only a proposal that passes reaches the user.
+    rejection = None
+    for attempt in range(2):
+        history_text = conversation_context
+        if rejection:
+            history_text += (
+                f"\nAssistant (rejected by validation, not shown to the user): {json.dumps(operations)}"
+                f"\nValidator: {rejection}. Correct the operations; use only fields that object has."
+            )
+        try:
+            llm_response = ask(history_text)
+        except RuntimeError as e:
+            logging.error(f"Model request failed: {e}")
+            return None, f"The model did not answer ({e}). Nothing was changed.", field_index
 
-    if not operations:
-        return None, "I'm not sure what to do. Could you clarify?", field_index
+        try:
+            operations = parse_llm_output(llm_response)
+        except Exception as e:
+            logging.error(f"Failed to parse LLM output: {e}")
+            return None, f"Sorry, I had trouble understanding. Error: {e}", field_index
 
-    # Validated here, before the summary is built from them: a proposal the
-    # model got wrong (no value, a field that does not exist, a file outside
-    # input_files) is reported instead of crashing the summary or being offered
-    # for approval.
-    modify_ops = [op for op in operations if op.get("op") == "modify_field"]
-    if modify_ops:
+        if not operations:
+            return None, "I'm not sure what to do. Could you clarify?", field_index
+
+        modify_ops = [op for op in operations if op.get("op") == "modify_field"]
+        if not modify_ops:
+            break
         try:
             resolve_operations(modify_ops, input_dir)
+            rejection = None
+            break
         except ValueError as e:
-            logging.error(f"Rejected operations: {e}")
-            return None, f"I can't apply that: {e}. Nothing was changed.", field_index
+            logging.warning(f"Rejected operations (attempt {attempt + 1}): {e}")
+            rejection = str(e)
+
+    if rejection:
+        return None, f"I can't apply that: {rejection}. Nothing was changed.", field_index
 
     summary = generate_summary(operations, field_index, context, input_dir)
     

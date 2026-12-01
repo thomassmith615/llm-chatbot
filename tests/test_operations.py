@@ -169,3 +169,54 @@ def test_the_summary_names_only_the_objects_the_selector_matches(workdir):
     summary = main.generate_summary([op], fields, _context(workdir), workdir)
 
     assert summary == "I'll set Log Level to DEBUG for Packager_C1 in machines.xml."
+
+def test_the_model_sees_every_objects_current_values_and_links(workdir):
+    # Cross-file requests ("whatever feeds Line B") depend on this view.
+    from discovery.state_view import describe_state
+
+    view = describe_state(workdir)
+    assert "LINE LineB:" in view and "MACHINE_SEQUENCE=[Extruder_A2, Packager_C1]" in view
+    assert "MACHINE Extruder_A2:" in view and "TEMPERATURE_SETPOINT=220" in view
+    assert "EXTRUDER_SETTINGS={TEMPERATURE=240" in view
+
+
+def test_the_documented_reply_shape_is_read():
+    reply = '{"operations": [{"op": "clarify", "question": "Which line?"}]}'
+    assert parse_llm_output(reply) == [{"op": "clarify", "question": "Which line?"}]
+
+
+def test_a_rejected_proposal_gets_one_repair_round_and_the_summary_shows_what_changes(workdir, monkeypatch):
+    import main
+
+    replies = iter([
+        # First: a field the target does not have, which validation rejects.
+        '{"operations": [{"op": "modify_field", "file": "machines.xml", "selector": {"path": "//MACHINE[NAME=\'Extruder_A2\']"}, "field": "EXTRUDER_SETTINGS", "value": "205"}]}',
+        '{"operations": [{"op": "modify_field", "file": "machines.xml", "selector": {"path": "//MACHINE[NAME=\'Extruder_A2\']"}, "field": "TEMPERATURE_SETPOINT", "value": "205"}]}',
+    ])
+    seen = []
+
+    def model(**kwargs):
+        seen.append(kwargs["conversation_history"])
+        return next(replies)
+
+    monkeypatch.setattr(main, "generate_operations", model)
+    operations, text, _ = main.handle_request("cool down line B's extruder by 15", [], _context(workdir), FIELDS, workdir)
+
+    assert operations[0]["field"] == "TEMPERATURE_SETPOINT"
+    assert "Validator:" in seen[1]
+    assert text == "I'll set Temperature Setpoint to 205 for Extruder_A2 (now 220) in machines.xml."
+
+
+def test_a_block_inside_a_named_object_is_named_by_its_owner(workdir):
+    import main
+
+    op = {
+        "op": "modify_field",
+        "file": "recipes.xml",
+        "selector": {"path": "//RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS"},
+        "field": "TEMPERATURE",
+        "value": "250",
+    }
+    fields = [{"tag": "TEMPERATURE", "title": "Temperature"}]
+    summary = main.generate_summary([op], fields, _context(workdir), workdir)
+    assert summary == "I'll set Temperature to 250 for PremiumWidget EXTRUDER_SETTINGS (now 240) in recipes.xml."

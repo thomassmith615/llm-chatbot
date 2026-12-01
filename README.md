@@ -12,28 +12,38 @@ lines, recipes and machine models, with a 64-field catalog.
 
 ## Example
 
-A recorded session against the bundled fixture, with `qwen3.5:4b` through local
-Ollama:
+A recorded session against the bundled fixture, with `qwen3.5:9b` through local
+Ollama. The request never names a field or a machine: Line B's extruder is found
+through the line's machine sequence in another file, "the heat" is the machine's
+Temperature Setpoint (not the recipe's extruder temperature), and "15 degrees"
+is worked out from its current value.
 
 ```
-You: set Temperature Setpoint to 250 for both extruders
-Assistant: I'll set Temperature Setpoint to 250 for 2 objects (Extruder_A1, Extruder_A2) in machines.xml.
+You: Line B keeps running hot with the new resin. Drop the heat 15 degrees on whatever extruder feeds it, and turn on metrics for that line.
+Assistant: I'll make these changes:
+  Set Temperature Setpoint to 205 for Extruder_A2 (now 220) in machines.xml
+  Set Enable Metrics to true for LineB (now false) in production_lines.xml
 Apply these changes? (yes/no): yes
   ✅ Applied to machines.xml
+  ✅ Applied to production_lines.xml
 ```
 
 ```diff
 --- a/input_files/machines.xml
 +++ b/input_files/machines.xml
-@@ -5,7 +5,7 @@
-     <TYPE>EXTRUDER</TYPE>
+@@ -29,3 +29,3 @@
 -    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>
-+    <TEMPERATURE_SETPOINT>250</TEMPERATURE_SETPOINT>
-@@ -27,7 +27,7 @@
-     <TYPE>EXTRUDER</TYPE>
--    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>
-+    <TEMPERATURE_SETPOINT>250</TEMPERATURE_SETPOINT>
++    <TEMPERATURE_SETPOINT>205</TEMPERATURE_SETPOINT>
+--- a/input_files/production_lines.xml
++++ b/input_files/production_lines.xml
+@@ -36,3 +36,3 @@
+-    <ENABLE_METRICS>false</ENABLE_METRICS>
++    <ENABLE_METRICS>true</ENABLE_METRICS>
 ```
+
+`qwen3.5:4b` makes the same two changes, and both raise the premium recipe's
+nested extruder temperature from 240 to 250 for "The premium recipe's extruder
+temperature is a little low. Raise it 10."
 
 An ambiguous request gets a question instead of an edit:
 
@@ -55,13 +65,15 @@ Python 3.9 or newer, and [Ollama](https://ollama.com) with a model pulled.
 
 ```bash
 pip install -r requirements.txt
-ollama pull llama3                 # or set OLLAMA_MODEL to one you have
+ollama pull qwen3.5:9b             # or set OLLAMA_MODEL to one you have
 python main.py
 ```
 
 `OLLAMA_MODEL` (default `llama3:latest`), `OLLAMA_BASE_URL` (default
-`http://localhost:11434`) and `OLLAMA_TIMEOUT` in seconds (default 180; the
-first request also loads the model) are read from the environment. Type `reset`
+`http://localhost:11434`), `OLLAMA_TIMEOUT` in seconds (default 180; the first
+request also loads the model), `OLLAMA_NUM_CTX` (default 16384) and
+`OLLAMA_THINK` (default true) are read from the environment. An 8 GB graphics
+card runs `qwen3.5:9b`. Type `reset`
 to clear the conversation and `quit` to leave.
 
 ## How it works
@@ -72,8 +84,8 @@ Prompt
   ▼
 Context builder
   ├── diff of input_files/ against defaults/    (what has already changed)
-  ├── object index                              (named entities in the XML)
-  └── field matcher                             (the ~50 catalog fields most relevant to the prompt)
+  ├── current values                            (every named object and its fields, links included)
+  └── field catalog                             (titles and descriptions; whole up to ~120 fields)
   │
   ▼
 Local model (Ollama)  →  JSON operations, or one clarifying question
@@ -85,7 +97,10 @@ Validation, before anything is shown for approval
   └── XPath: compiles, matches something, and reaches the field
   │
   ▼
-Summary from the real XPath matches  →  yes / no  →  lxml applies the edit
+  └── a rejected proposal goes back to the model once, with the reason
+  │
+  ▼
+Summary from the real XPath matches, with each target's value now  →  yes / no  →  lxml applies the edit
 ```
 
 **No session store.** The diff between `input_files/` and `defaults/` is the
@@ -94,6 +109,12 @@ state, so reopening the chat picks up where the files are.
 **Users speak in field titles.** `output/fields.csv` maps XML tags to readable
 names ("Temperature Setpoint" for `TEMPERATURE_SETPOINT`). The model translates
 between them; the user never needs an XPath.
+
+**The model sees the data, not just the names.** Each named object goes in
+with its current values, so a line's machine sequence links it to its machines
+and a relative change can be computed. Ollama's default context window is a few
+thousand tokens and silently drops the start of a longer prompt, so the window
+is set explicitly.
 
 **The model proposes; code decides.** Interpreting "both extruders" is left to
 the model, but nothing it returns is trusted: the file, selector and field are
@@ -106,8 +127,9 @@ On Windows 10 with Python 3.12 through uv, branch `rc/portfolio-prep`:
 
 | Check | Result |
 | --- | --- |
-| `python -m pytest tests` (no model needed) | 14 passed |
-| Live sessions against `qwen3.5:4b` (above) | approved edit with the diff shown; clarifying question; decline left the tree unchanged; an invalid XPath refused |
+| `python -m pytest tests` (no model needed) | 18 passed |
+| Live session against `qwen3.5:9b` (above) | cross-file, relative edit approved, diff shown |
+| Same two requests against `qwen3.5:4b` and `qwen3.5:9b` | correct operations from both models |
 
 The tests cover a valid edit changing exactly the matching elements, refusal of
 files outside `input_files/`, malformed or empty selectors, missing fields and
@@ -126,11 +148,10 @@ its value, an unavailable model, and the wording of the approval summary.
 - Only `modify_field` is implemented. The other operation names in
   `operations/operation_schema.py` are accepted by the schema but not by the
   applier.
-- Quality depends on the model. The 4B model used for the examples sometimes
-  answers "I'm not sure how to help" to a clear request, or writes an XPath with
-  the wrong case; validation catches the second, not the first.
-- Field matching is keyword scoring; "turn up the heat" will not find
-  `TEMPERATURE_SETPOINT`.
+- Quality depends on the model. A small model can still ask a question it
+  could have answered, or propose a wrong field; validation catches the second.
+- The current-values view is capped at about 16,000 characters. Past that, a
+  very large catalog falls back to names only, and cross-file requests suffer.
 - Read-only questions ("what is configured?") are answered in free text by the
   model, not from structured data.
 - Tested only with the bundled fixture; behaviour on very large catalogs is a

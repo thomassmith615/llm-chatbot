@@ -27,7 +27,7 @@ MODEL_NAME = os.environ.get("OLLAMA_MODEL", "llama3:latest")  # Must match 'olla
 # Seconds to wait for an answer. A first request also loads the model.
 OLLAMA_TIMEOUT = float(os.environ.get("OLLAMA_TIMEOUT", "180"))
 
-def generate_operations(user_prompt, diff_context, field_context, object_index, conversation_history=""):
+def generate_operations(user_prompt, diff_context, field_context, object_index, conversation_history="", state_view=""):
     """
     Call Ollama LLM to generate XML modification operations.
     
@@ -37,6 +37,7 @@ def generate_operations(user_prompt, diff_context, field_context, object_index, 
         field_context: Relevant fields formatted for LLM
         object_index: List of objects found in XML files
         conversation_history: Previous conversation turns for context (CRITICAL for "both", "yes", etc.)
+        state_view: Every named object and its current values (discovery.state_view)
     
     Returns:
         str: Raw JSON response from LLM
@@ -54,97 +55,71 @@ def generate_operations(user_prompt, diff_context, field_context, object_index, 
     # For 100k+ objects, we only send a sample to keep prompt manageable
     object_summary = object_index[:100] if len(object_index) > 100 else object_index
     
-    # System prompt defines the LLM's role and output format
-    # This is where we teach the LLM how to be a configuration assistant
-    system_prompt = """You are a helpful assistant for modifying simulation configuration files.
+    # The prompt is written for any XML configuration, not one domain: the
+    # files' own values and the field catalog carry everything specific.
+    system_prompt = """You edit XML configuration files for a user who describes changes in plain language.
 
-Your job: Generate operations to fulfill user requests. Only ask questions if TRULY ambiguous.
+You are given:
+- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.
+- FIELDS: the catalog of field tags with readable titles and descriptions.
 
-IMPORTANT: Be action-oriented. If you can reasonably interpret the request, DO IT. Don't ask for confirmation.
+How to work out a request:
+1. Find the targets. The user may name objects directly, or describe them through
+   other objects ("whatever feeds Line B", "the machines in the north building").
+   Follow those links through CURRENT VALUES, across files, until you have exact names.
+2. Find the field by meaning, not by wording. "Heat" or "how hot it runs" is a
+   temperature setpoint; "metrics", "logging", "speed" map to the field whose title
+   or description says so. Prefer the field on the object being targeted: a
+   machine's own setting, not a recipe's, unless the user talks about recipes.
+3. Work out the value. A relative change ("15 degrees cooler", "double it") is
+   computed from the CURRENT VALUES of each target, so different targets may get
+   different values. Keep the format of the existing value.
+4. Check the field exists on each target: it must appear on that object's line in
+   CURRENT VALUES. A field inside a block, like TEMPERATURE inside
+   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:
+   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.
+5. Write one operation per file and field, with an XPath that matches exactly the
+   targets, by name: //MACHINE[NAME='A' or NAME='B'].
 
-Examples of when to JUST DO IT (no questions):
-- "increase logging for both systems" → Generate ops for ALL systems
-- "set radar power to 7500" → If there's only one radar, modify it. If multiple, modify ALL.
-- "enable debug output" → Find DEBUG_OUTPUT fields and set to true
-- "both" or "all" in conversation → Look at history, figure out what "both" means, generate ops
+Operation format (field is the XML tag, never the title):
+{"op": "modify_field", "file": "machines.xml", "selector": {"path": "//MACHINE[NAME='Extruder_A2']"}, "field": "TEMPERATURE_SETPOINT", "value": "205"}
 
-Examples of when to ASK:
-- User says "increase power" but there are 50+ different power fields and no context
-- User references an object that doesn't exist ("increase RadarC power" but only RadarA/B exist)
-- Truly unclear intent ("make it better" - better how?)
+When different targets need different values, write one operation per target.
 
-CRITICAL: Users refer to fields by their human-readable titles (e.g., "Max Power", "Log Level").
-You must use the exact XML field tag in your operations (these are provided in the field context).
+Ask one short question instead, as [{"op": "clarify", "question": "..."}], only when
+the request could reasonably mean two different changes, or names something that
+does not exist. Never invent names, files or fields.
 
-CRITICAL - Handling "all", "both", "everything":
-- When user says "both" or "all", generate XPath that matches multiple elements
-- Use predicates carefully: "//SYSTEM" matches ALL systems, "//SYSTEM[NAME='MainSystem']" matches ONE
-- Examples:
-  * "increase logging for all systems" → //SYSTEM (no predicate, matches all)
-  * "increase logging for both systems" → //SYSTEM (matches both MainSystem and BackupSystem)
-  * "both radars" → //SENSOR[contains(TYPE, 'RADAR')] (matches all radar types)
-  * "change MainSystem only" → //SYSTEM[NAME='MainSystem'] (specific match)
-- Look at the object index to see what exists, then craft XPath to match what user wants
-
-Available operations:
-- modify_field: Change a field value (use XML tag for "field", not the title)
-- add_field: Add a new field
-- remove_field: Remove a field
-
-OUTPUT FORMAT:
-
-Option 1 - You understand the request (PREFERRED):
-Return a JSON array of operations using XML field tags:
-[
-  {"op": "modify_field", "file": "systems.xml", "selector": {"path": "//SYSTEM"}, "field": "LOG_LEVEL", "value": "DEBUG"}
-]
-
-Option 2 - Request is TRULY ambiguous (USE SPARINGLY):
-Return a JSON array with a single "clarify" operation:
-[
-  {"op": "clarify", "question": "Which specific sensor - there are 47 sensors named Sensor_001 through Sensor_047?"}
-]
-
-Guidelines:
-- DEFAULT TO ACTION. Only clarify if you genuinely can't figure it out.
-- Use XPath selectors with contains() for flexible matching
-- When user says "both" or "all", look at conversation history and object index
-- When asking questions, use field TITLES (user-facing names)
-- In operations, use field TAGS (XML element names)
-- Return empty array [] only if request makes absolutely no sense
-
-CRITICAL: Response must be a JSON array starting with [ and ending with ]"""
+Reply with a JSON object: {"operations": [ ... ]}"""
 
     # User context provides specific information about this request
-    user_context = f"""
-Conversation history (IMPORTANT - use this to understand what "both", "yes", "that" refer to):
-{conversation_history}
-
-Current request: {user_prompt}
-
-Available objects to modify:
-{json.dumps(object_summary, indent=2)}
+    user_context = f"""CURRENT VALUES:
+{state_view or json.dumps(object_summary, indent=2)}
 
 {field_context}
 
-Current file state:
-{diff_context[:500] if diff_context else "No modifications yet"}
+Changed from the defaults so far:
+{diff_context[:1500] if diff_context else "Nothing yet"}
 
-IMPORTANT RULES:
-1. DEFAULT TO ACTION - generate operations unless truly ambiguous
-2. If user says "yes", "correct", "that's right" - they're confirming. Generate operations NOW.
-3. If user says "both" or "all" - look at conversation history and object index, then generate operations for all matching items.
-4. If user says "increase logging" and there are systems in the object index - just do it for all systems. Don't ask which ones.
-5. Only ask clarifying questions if you genuinely cannot determine intent.
+Conversation so far:
+{conversation_history}
 
-Generate operations (PREFERRED) or ask ONE clarifying question (RARE)."""
+Request: {user_prompt}"""
 
     # Build Ollama API request
     payload = {
         "model": MODEL_NAME,
-        "prompt": f"{system_prompt}\n\n{user_context}\n\nIMPORTANT: Your response must start with [ and end with ]. Do not wrap it in any other JSON structure.",
+        "system": system_prompt,
+        "prompt": user_context,
         "stream": False,  # We want complete response, not streaming
-        "format": "json"  # Hint to Ollama that we expect JSON
+        "format": "json",  # Constrains the reply to JSON
+        # Deterministic: the same request on the same files gets the same edit.
+        # Ollama's default window is a few thousand tokens and it drops the start of
+        # a longer prompt, which is where the current values are. Sized to fit them.
+        "options": {"temperature": 0, "num_ctx": int(os.environ.get("OLLAMA_NUM_CTX", "16384"))},
+        # Reason first, then answer: following a link across files and doing the
+        # arithmetic for a relative change is where a small model slips.
+        "think": os.environ.get("OLLAMA_THINK", "true").lower() != "false",
     }
 
     try:

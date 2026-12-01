@@ -56,8 +56,12 @@ def parse_llm_output(raw_text):
     elif isinstance(parsed, dict):
         # Dictionary - could be several things
         
+        # The documented shape: {"operations": [...]}
+        if isinstance(parsed.get("operations"), list):
+            operations = parsed["operations"]
+
         # Check if "op" field contains a list (malformed nesting)
-        if "op" in parsed and isinstance(parsed["op"], list):
+        elif "op" in parsed and isinstance(parsed["op"], list):
             # Malformed: {op: [{op: ...}, {op: ...}]} - extract the inner list
             # This happens when LLM wraps the array in an extra object
             logging.warning("LLM returned malformed nested structure, extracting operations")

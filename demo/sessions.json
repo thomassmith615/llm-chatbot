@@ -1,0 +1,955 @@
+{
+ "recorded": "2026-12-03T20:35:53+00:00",
+ "model": "qwen3.5:9b",
+ "ollama": "0.40.18",
+ "gpu": "NVIDIA GeForce RTX 5060 Ti",
+ "fields": 64,
+ "files": {
+  "machine_models.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<MACHINE_MODELS>\n  <MODEL>\n    <NAME>EXT_3000</NAME>\n    <MANUFACTURER>TechCorp</MANUFACTURER>\n    <CATEGORY>EXTRUDER</CATEGORY>\n    \n    <MAX_TEMPERATURE>300</MAX_TEMPERATURE>\n    <MAX_PRESSURE>200</MAX_PRESSURE>\n    <MAX_SPEED_RPM>60</MAX_SPEED_RPM>\n    <POWER_CONSUMPTION_KW>45</POWER_CONSUMPTION_KW>\n    \n    <WARRANTY_MONTHS>24</WARRANTY_MONTHS>\n    <MTBF_HOURS>15000</MTBF_HOURS>\n  </MODEL>\n  \n  <MODEL>\n    <NAME>CUT_500</NAME>\n    <MANUFACTURER>PrecisionTech</MANUFACTURER>\n    <CATEGORY>CUTTER</CATEGORY>\n    \n    <MAX_BLADE_SPEED>5000</MAX_BLADE_SPEED>\n    <MAX_CUTTING_DEPTH>10.0</MAX_CUTTING_DEPTH>\n    <POWER_CONSUMPTION_KW>22</POWER_CONSUMPTION_KW>\n    \n    <WARRANTY_MONTHS>18</WARRANTY_MONTHS>\n    <MTBF_HOURS>12000</MTBF_HOURS>\n  </MODEL>\n  \n  <MODEL>\n    <NAME>PKG_800</NAME>\n    <MANUFACTURER>PackSystems</MANUFACTURER>\n    <CATEGORY>PACKAGER</CATEGORY>\n    \n    <MAX_CONVEYOR_SPEED>50</MAX_CONVEYOR_SPEED>\n    <MAX_SEAL_TEMPERATURE>250</MAX_SEAL_TEMPERATURE>\n    <PACKAGES_PER_MINUTE>80</PACKAGES_PER_MINUTE>\n    <POWER_CONSUMPTION_KW>18</POWER_CONSUMPTION_KW>\n    \n    <WARRANTY_MONTHS>36</WARRANTY_MONTHS>\n    <MTBF_HOURS>20000</MTBF_HOURS>\n  </MODEL>\n</MACHINE_MODELS>",
+  "machines.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<MACHINES>\n  <MACHINE>\n    <NAME>Extruder_A1</NAME>\n    <TYPE>EXTRUDER</TYPE>\n    <MODEL_REF>EXT_3000</MODEL_REF>\n    \n    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>\n    <PRESSURE_LIMIT>150</PRESSURE_LIMIT>\n    <SPEED_RPM>45</SPEED_RPM>\n    <MAINTENANCE_HOURS>2400</MAINTENANCE_HOURS>\n    \n    <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>\n    <LOG_LEVEL>INFO</LOG_LEVEL>\n    <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>\n    \n    <!-- Unnamed attribute blocks -->\n    <CALIBRATION>\n      <LAST_DATE>2024-12-15</LAST_DATE>\n      <NEXT_DUE>2025-03-15</NEXT_DUE>\n      <TECHNICIAN>Smith_J</TECHNICIAN>\n    </CALIBRATION>\n  </MACHINE>\n  \n  <MACHINE>\n    <NAME>Extruder_A2</NAME>\n    <TYPE>EXTRUDER</TYPE>\n    <MODEL_REF>EXT_3000</MODEL_REF>\n    \n    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>\n    <PRESSURE_LIMIT>150</PRESSURE_LIMIT>\n    <SPEED_RPM>45</SPEED_RPM>\n    <MAINTENANCE_HOURS>1800</MAINTENANCE_HOURS>\n    \n    <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>\n    <LOG_LEVEL>WARN</LOG_LEVEL>\n    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>\n    \n    <CALIBRATION>\n      <LAST_DATE>2025-01-10</LAST_DATE>\n      <NEXT_DUE>2025-04-10</NEXT_DUE>\n      <TECHNICIAN>Chen_L</TECHNICIAN>\n    </CALIBRATION>\n  </MACHINE>\n  \n  <MACHINE>\n    <NAME>Cutter_B1</NAME>\n    <TYPE>CUTTER</TYPE>\n    <MODEL_REF>CUT_500</MODEL_REF>\n    \n    <BLADE_SPEED>3200</BLADE_SPEED>\n    <CUTTING_DEPTH>5.5</CUTTING_DEPTH>\n    <COOLANT_FLOW>12</COOLANT_FLOW>\n    <MAINTENANCE_HOURS>1200</MAINTENANCE_HOURS>\n    \n    <ENABLE_TELEMETRY>false</ENABLE_TELEMETRY>\n    <LOG_LEVEL>ERROR</LOG_LEVEL>\n    <ALARM_THRESHOLD>LOW</ALARM_THRESHOLD>\n    \n    <CALIBRATION>\n      <LAST_DATE>2024-11-20</LAST_DATE>\n      <NEXT_DUE>2025-02-20</NEXT_DUE>\n      <TECHNICIAN>Rodriguez_M</TECHNICIAN>\n    </CALIBRATION>\n  </MACHINE>\n  \n  <MACHINE>\n    <NAME>Packager_C1</NAME>\n    <TYPE>PACKAGER</TYPE>\n    <MODEL_REF>PKG_800</MODEL_REF>\n    \n    <CONVEYOR_SPEED>25</CONVEYOR_SPEED>\n    <SEAL_TEMPERATURE>180</SEAL_TEMPERATURE>\n    <LABEL_POSITION_X>50</LABEL_POSITION_X>\n    <LABEL_POSITION_Y>30</LABEL_POSITION_Y>\n    <MAINTENANCE_HOURS>3000</MAINTENANCE_HOURS>\n    \n    <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>\n    <LOG_LEVEL>DEBUG</LOG_LEVEL>\n    <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>\n    \n    <CALIBRATION>\n      <LAST_DATE>2025-01-05</LAST_DATE>\n      <NEXT_DUE>2025-04-05</NEXT_DUE>\n      <TECHNICIAN>Smith_J</TECHNICIAN>\n    </CALIBRATION>\n  </MACHINE>\n</MACHINES>",
+  "production_lines.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<PRODUCTION_LINES>\n  <LINE>\n    <NAME>LineA</NAME>\n    <TYPE>PRIMARY</TYPE>\n    <FACILITY>Building_North</FACILITY>\n    \n    <SHIFT_HOURS>16</SHIFT_HOURS>\n    <TARGET_OUTPUT_UNITS>5000</TARGET_OUTPUT_UNITS>\n    <QUALITY_THRESHOLD>98.5</QUALITY_THRESHOLD>\n    \n    <MACHINE_SEQUENCE>\n      <STEP>Extruder_A1</STEP>\n      <STEP>Cutter_B1</STEP>\n      <STEP>Packager_C1</STEP>\n    </MACHINE_SEQUENCE>\n    \n    <ENABLE_METRICS>true</ENABLE_METRICS>\n    <LOG_LEVEL>INFO</LOG_LEVEL>\n    <AUTO_RECOVERY>true</AUTO_RECOVERY>\n  </LINE>\n  \n  <LINE>\n    <NAME>LineB</NAME>\n    <TYPE>SECONDARY</TYPE>\n    <FACILITY>Building_North</FACILITY>\n    \n    <SHIFT_HOURS>8</SHIFT_HOURS>\n    <TARGET_OUTPUT_UNITS>2500</TARGET_OUTPUT_UNITS>\n    <QUALITY_THRESHOLD>97.0</QUALITY_THRESHOLD>\n    \n    <MACHINE_SEQUENCE>\n      <STEP>Extruder_A2</STEP>\n      <STEP>Packager_C1</STEP>\n    </MACHINE_SEQUENCE>\n    \n    <ENABLE_METRICS>false</ENABLE_METRICS>\n    <LOG_LEVEL>WARN</LOG_LEVEL>\n    <AUTO_RECOVERY>false</AUTO_RECOVERY>\n  </LINE>\n  \n  <LINE>\n    <NAME>LineC_Overflow</NAME>\n    <TYPE>OVERFLOW</TYPE>\n    <FACILITY>Building_South</FACILITY>\n    \n    <SHIFT_HOURS>24</SHIFT_HOURS>\n    <TARGET_OUTPUT_UNITS>1000</TARGET_OUTPUT_UNITS>\n    <QUALITY_THRESHOLD>95.0</QUALITY_THRESHOLD>\n    \n    <MACHINE_SEQUENCE>\n      <STEP>Extruder_A1</STEP>\n      <STEP>Packager_C1</STEP>\n    </MACHINE_SEQUENCE>\n    \n    <ENABLE_METRICS>true</ENABLE_METRICS>\n    <LOG_LEVEL>DEBUG</LOG_LEVEL>\n    <AUTO_RECOVERY>true</AUTO_RECOVERY>\n  </LINE>\n</PRODUCTION_LINES>",
+  "recipes.xml": "<?xml version='1.0' encoding='UTF-8'?>\n<RECIPES>\n  <RECIPE>\n    <NAME>StandardWidget</NAME>\n    <PRODUCT_CODE>WDG-001</PRODUCT_CODE>\n    <VERSION>2.3</VERSION>\n    \n    <MATERIAL_PRIMARY>Polymer_A</MATERIAL_PRIMARY>\n    <MATERIAL_SECONDARY>Additive_B12</MATERIAL_SECONDARY>\n    <BATCH_SIZE>500</BATCH_SIZE>\n    <CYCLE_TIME_SECONDS>45</CYCLE_TIME_SECONDS>\n    \n    <QUALITY_CHECKS>\n      <DIMENSION_TOLERANCE>0.05</DIMENSION_TOLERANCE>\n      <WEIGHT_TOLERANCE>2.0</WEIGHT_TOLERANCE>\n      <VISUAL_INSPECTION>true</VISUAL_INSPECTION>\n    </QUALITY_CHECKS>\n    \n    <EXTRUDER_SETTINGS>\n      <TEMPERATURE>220</TEMPERATURE>\n      <PRESSURE>150</PRESSURE>\n      <SPEED>45</SPEED>\n    </EXTRUDER_SETTINGS>\n  </RECIPE>\n  \n  <RECIPE>\n    <NAME>PremiumWidget</NAME>\n    <PRODUCT_CODE>WDG-002</PRODUCT_CODE>\n    <VERSION>1.8</VERSION>\n    \n    <MATERIAL_PRIMARY>Polymer_X</MATERIAL_PRIMARY>\n    <MATERIAL_SECONDARY>Additive_C5</MATERIAL_SECONDARY>\n    <BATCH_SIZE>250</BATCH_SIZE>\n    <CYCLE_TIME_SECONDS>60</CYCLE_TIME_SECONDS>\n    \n    <QUALITY_CHECKS>\n      <DIMENSION_TOLERANCE>0.02</DIMENSION_TOLERANCE>\n      <WEIGHT_TOLERANCE>1.0</WEIGHT_TOLERANCE>\n      <VISUAL_INSPECTION>true</VISUAL_INSPECTION>\n    </QUALITY_CHECKS>\n    \n    <EXTRUDER_SETTINGS>\n      <TEMPERATURE>240</TEMPERATURE>\n      <PRESSURE>180</PRESSURE>\n      <SPEED>40</SPEED>\n    </EXTRUDER_SETTINGS>\n  </RECIPE>\n  \n  <RECIPE>\n    <NAME>BudgetWidget</NAME>\n    <PRODUCT_CODE>WDG-BUDGET</PRODUCT_CODE>\n    <VERSION>3.1</VERSION>\n    \n    <MATERIAL_PRIMARY>Polymer_Basic</MATERIAL_PRIMARY>\n    <MATERIAL_SECONDARY>Filler_X1</MATERIAL_SECONDARY>\n    <BATCH_SIZE>1000</BATCH_SIZE>\n    <CYCLE_TIME_SECONDS>30</CYCLE_TIME_SECONDS>\n    \n    <QUALITY_CHECKS>\n      <DIMENSION_TOLERANCE>0.10</DIMENSION_TOLERANCE>\n      <WEIGHT_TOLERANCE>5.0</WEIGHT_TOLERANCE>\n      <VISUAL_INSPECTION>false</VISUAL_INSPECTION>\n    </QUALITY_CHECKS>\n    \n    <EXTRUDER_SETTINGS>\n      <TEMPERATURE>200</TEMPERATURE>\n      <PRESSURE>120</PRESSURE>\n      <SPEED>50</SPEED>\n    </EXTRUDER_SETTINGS>\n  </RECIPE>\n</RECIPES>"
+ },
+ "sessions": [
+  {
+   "id": "line-b",
+   "title": "Line B runs hot",
+   "turns": [
+    {
+     "say": "Line B keeps running hot with the new resin. Drop the heat 15 degrees on whatever extruder feeds it, and turn on metrics for that line.",
+     "reply": "I'll make these changes:\n  Set Temperature Setpoint to 205 for Extruder_A2 (now 220) in machines.xml\n  Set Enable Metrics to true for LineB (now false) in production_lines.xml",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Production Line (LINE): Complete production line configuration\n  Production Lines (PRODUCTION_LINES): Collection of all production line configurations\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Facility (FACILITY): Physical building location of the production line\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Seal Temperature (SEAL_TEMPERATURE): Heat sealing temperature in Celsius\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: Line B keeps running hot with the new resin. Drop the heat 15 degrees on whatever extruder feeds it, and turn on metrics for that line.\n\nRequest: Line B keeps running hot with the new resin. Drop the heat 15 degrees on whatever extruder feeds it, and turn on metrics for that line.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}, {\"op\": \"modify_field\", \"file\": \"production_lines.xml\", \"selector\": {\"path\": \"//LINE[NAME='LineB']\"}, \"field\": \"ENABLE_METRICS\", \"value\": \"true\"}]}",
+       "thinking": "The user wants me to:\n1. Find which extruder feeds Line B\n2. Reduce its temperature by 15 degrees\n3. Turn on metrics for Line B\n\nLooking at CURRENT VALUES:\n- Line B has MACHINE_SEQUENCE=[Extruder_A2, Packager_C1]\n- So Extruder_A2 feeds Line B\n- Extruder_A2 currently has TEMPERATURE_SETPOINT=220\n- Need to reduce by 15 degrees: 220 - 15 = 205\n\nFor Line B metrics:\n- Line B currently has ENABLE_METRICS=false\n- Need to set it to true\n\nLet me check the field names from CURRENT VALUES and Available configuration fields:\n- For extruder temperature: The field is TEMPERATURE_SETPOINT (in machines.xml for MACHINE Extruder_A2)\n- For line metrics: The field is ENABLE_METRICS (in production_lines.xml for LINE LineB)\n\nOperations needed:\n1. Modify EXTRUDER_A2's TEMPERATURE_SETPOINT from 220 to 205 in machines.xml\n2. Modify LineB's ENABLE_METRICS from false to true in production_lines.xml\n\nLet me write the operations in the correct format:\n\n```json\n{\n  \"operations\": [\n    {\n      \"op\": \"modify_field\",\n      \"file\": \"machines.xml\",\n      \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"},\n      \"field\": \"TEMPERATURE_SETPOINT\",\n      \"value\": \"205\"\n    },\n    {\n      \"op\": \"modify_field\",\n      \"file\": \"production_lines.xml\",\n      \"selector\": {\"path\": \"//LINE[NAME='LineB']\"},\n      \"field\": \"ENABLE_METRICS\",\n      \"value\": \"true\"\n    }\n  ]\n}\n```\n\nWait, I need to check the exact field names from CURRENT VALUES:\n\n\n- Extruder_A2 has TEMPERATURE_SETPOINT=220\n- LineB has ENABLE_METRICS=false\n\nThe field names match what's in the available configuration fields. The operations look correct.",
+       "prompt_tokens": 2464,
+       "output_tokens": 563,
+       "seconds": 24.72,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Extruder_A2']"
+         },
+         "field": "TEMPERATURE_SETPOINT",
+         "value": "205"
+        },
+        {
+         "op": "modify_field",
+         "file": "production_lines.xml",
+         "selector": {
+          "path": "//LINE[NAME='LineB']"
+         },
+         "field": "ENABLE_METRICS",
+         "value": "true"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Extruder_A2']",
+       "field": "TEMPERATURE_SETPOINT",
+       "title": "Temperature Setpoint",
+       "value": "205",
+       "targets": [
+        {
+         "name": "Extruder_A2",
+         "line": 30,
+         "now": "220"
+        }
+       ]
+      },
+      {
+       "file": "production_lines.xml",
+       "selector": "//LINE[NAME='LineB']",
+       "field": "ENABLE_METRICS",
+       "title": "Enable Metrics",
+       "value": "true",
+       "targets": [
+        {
+         "name": "LineB",
+         "line": 37,
+         "now": "false"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to machines.xml",
+      "✅ Applied to production_lines.xml"
+     ],
+     "diff": [
+      {
+       "file": "machines.xml",
+       "lines": [
+        "--- a/machines.xml",
+        "+++ b/machines.xml",
+        "@@ -28,5 +28,5 @@",
+        "     <MODEL_REF>EXT_3000</MODEL_REF>",
+        "     ",
+        "-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>",
+        "+    <TEMPERATURE_SETPOINT>205</TEMPERATURE_SETPOINT>",
+        "     <PRESSURE_LIMIT>150</PRESSURE_LIMIT>",
+        "     <SPEED_RPM>45</SPEED_RPM>"
+       ]
+      },
+      {
+       "file": "production_lines.xml",
+       "lines": [
+        "--- a/production_lines.xml",
+        "+++ b/production_lines.xml",
+        "@@ -35,5 +35,5 @@",
+        "     </MACHINE_SEQUENCE>",
+        "     ",
+        "-    <ENABLE_METRICS>false</ENABLE_METRICS>",
+        "+    <ENABLE_METRICS>true</ENABLE_METRICS>",
+        "     <LOG_LEVEL>WARN</LOG_LEVEL>",
+        "     <AUTO_RECOVERY>false</AUTO_RECOVERY>"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Do the same for the overflow line.",
+     "reply": "I'll set Temperature Setpoint to 205 for Extruder_A1 (now 220) in machines.xml.",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": true
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=205, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Type (TYPE): Classification type of this object (PRIMARY/SECONDARY/OVERFLOW/etc)\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\ndiff -ruN ./defaults/machines.xml ./input_files/machines.xml\n--- ./defaults/machines.xml\t2026-12-03 15:31:26.720251800 -0500\n+++ ./input_files/machines.xml\t2026-12-03 15:31:53.542277800 -0500\n@@ -1,88 +1,88 @@\n-<?xml version='1.0' encoding='UTF-8'?>\n-<MACHINES>\n-  <MACHINE>\n-    <NAME>Extruder_A1</NAME>\n-    <TYPE>EXTRUDER</TYPE>\n-    <MODEL_REF>EXT_3000</MODEL_REF>\n-    \n-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>\n-    <PRESSURE_LIMIT>150</PRESSURE_LIMIT>\n-    <SPEED_RPM>45</SPEED_RPM>\n-    <MAINTENANCE_HOURS>2400</MAINTENANCE_HOURS>\n-    \n-    <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>\n-    <LOG_LEVEL>INFO</LOG_LEVEL>\n-    <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>\n-    \n-    <!-- Unnamed attribute blocks -->\n-    <CALIBRATION>\n-      <LAST_DATE>2024-12-15</LAST_DATE>\n-      <NEXT_DUE>2025-03-15</NEXT_DUE>\n-      <TECHNICIAN>Smith_J</TECHNICIAN>\n-    </CALIBRATION>\n-  </MACHINE>\n-  \n-  <MACHINE>\n-    <NAME>Extruder_A2</NAME>\n-    <TYPE>EXTRUDER</TYPE>\n-    <MODEL_REF>EXT_3000</MODEL_REF>\n-    \n-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>\n-    <PRESSURE_LIMIT>150</PRESSURE_LIMIT>\n-    <SPEED_RPM>45</SPEED_RPM>\n-    <MAINTENANCE_HOURS>1800</MAINTENANCE_HOURS>\n-    \n-    <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>\n-    <LOG_LEVEL>WARN</LOG_LEVEL>\n-    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>\n-    \n-    <CALIBRATION>\n-      <LAST_DATE>2025-01-10</LAST_DATE>\n-      <NEXT_DUE>2025-04-10</NEXT_DUE>\n-      <TECHNICIAN>Chen_L</TECHNICIAN>\n-    </CALIBRATION>\n-  </MACHI\n\nConversation so far:\n[Conversation so far:]\nUser: Line B keeps running hot with the new resin. Drop the heat 15 degrees on whatever extruder feeds it, and turn on metrics for that line.\nAssistant: I'll make these changes:\n  Set Temperature Setpoint to 205 for Extruder_A2 (now 220) in machines.xml\n  Set Enable Metrics to true for LineB (now false) in production_lines.xml\nSystem: Changes applied: ✅ Applied to machines.xml, ✅ Applied to production_lines.xml\nUser: Do the same for the overflow line.\n\nRequest: Do the same for the overflow line.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A1']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}]}",
+       "thinking": "The user wants me to apply the same changes to LineC_Overflow that were made to LineB in the previous conversation.\n\nLooking at the current values and what was changed:\n- For LineB, Extruder_A2 feeds it (from MACHINE_SEQUENCE=[Extruder_A2, Packager_C1])\n- The temperature setpoint was changed from 220 to 205 (dropped 15 degrees)\n- Enable Metrics was set to true\n\nFor LineC_Overflow:\n- From CURRENT VALUES: LINE LineC_Overflow has MACHINE_SEQUENCE=[Extruder_A1, Packager_C1]\n- So Extruder_A1 feeds the overflow line\n- Extruder_A1 currently has TEMPERATURE_SETPOINT=220\n- Need to drop it 15 degrees: 220 - 15 = 205\n- Enable Metrics for LineC_Overflow needs to be set to true (currently ENABLE_METRICS=true already)\n\nWait, let me check the current values again:\n- LineB: ENABLE_METRICS=true (already true in CURRENT VALUES)\n- LineC_Overflow: ENABLE_METRICS=true (already true in CURRENT VALUES)\n\nBut the user said \"turn on metrics for that line\" for LineB. Looking at the diff shown, it seems like the default had Enable Metrics as false and it was changed to true. But in CURRENT VALUES both lines show ENABLE_METRICS=true.\n\nActually, looking more carefully at the conversation history:\n- The assistant said \"Set Enable Metrics to true for LineB (now false)\" \n- But in CURRENT VALUES, LineB shows ENABLE_METRICS=true\n\nThis suggests the diff shown is from defaults to input_files, and the current state might be different. Let me work with what's in CURRENT VALUES.\n\nFor LineC_Overflow:\n- Extruder_A1 feeds it (MACHINE_SEQUENCE=[Extruder_A1, Packager_C1])\n\n\n- Extruder_A1 TEMPERATURE_SETPOINT=220 → change to 205 (drop 15 degrees)\n- ENABLE_METRICS is already true, so no change needed there\n\nI need to modify the temperature setpoint for Extruder_A1 in machines.xml. The metrics setting is already enabled, so that doesn't require adjustment.",
+       "prompt_tokens": 3178,
+       "output_tokens": 540,
+       "seconds": 25.79,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Extruder_A1']"
+         },
+         "field": "TEMPERATURE_SETPOINT",
+         "value": "205"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Extruder_A1']",
+       "field": "TEMPERATURE_SETPOINT",
+       "title": "Temperature Setpoint",
+       "value": "205",
+       "targets": [
+        {
+         "name": "Extruder_A1",
+         "line": 8,
+         "now": "220"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to machines.xml"
+     ],
+     "diff": [
+      {
+       "file": "machines.xml",
+       "lines": [
+        "--- a/machines.xml",
+        "+++ b/machines.xml",
+        "@@ -6,5 +6,5 @@",
+        "     <MODEL_REF>EXT_3000</MODEL_REF>",
+        "     ",
+        "-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>",
+        "+    <TEMPERATURE_SETPOINT>205</TEMPERATURE_SETPOINT>",
+        "     <PRESSURE_LIMIT>150</PRESSURE_LIMIT>",
+        "     <SPEED_RPM>45</SPEED_RPM>"
+       ]
+      }
+     ]
+    }
+   ],
+   "diff": [
+    {
+     "file": "machines.xml",
+     "lines": [
+      "--- a/machines.xml",
+      "+++ b/machines.xml",
+      "@@ -6,5 +6,5 @@",
+      "     <MODEL_REF>EXT_3000</MODEL_REF>",
+      "     ",
+      "-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>",
+      "+    <TEMPERATURE_SETPOINT>205</TEMPERATURE_SETPOINT>",
+      "     <PRESSURE_LIMIT>150</PRESSURE_LIMIT>",
+      "     <SPEED_RPM>45</SPEED_RPM>",
+      "@@ -28,5 +28,5 @@",
+      "     <MODEL_REF>EXT_3000</MODEL_REF>",
+      "     ",
+      "-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>",
+      "+    <TEMPERATURE_SETPOINT>205</TEMPERATURE_SETPOINT>",
+      "     <PRESSURE_LIMIT>150</PRESSURE_LIMIT>",
+      "     <SPEED_RPM>45</SPEED_RPM>"
+     ]
+    },
+    {
+     "file": "production_lines.xml",
+     "lines": [
+      "--- a/production_lines.xml",
+      "+++ b/production_lines.xml",
+      "@@ -35,5 +35,5 @@",
+      "     </MACHINE_SEQUENCE>",
+      "     ",
+      "-    <ENABLE_METRICS>false</ENABLE_METRICS>",
+      "+    <ENABLE_METRICS>true</ENABLE_METRICS>",
+      "     <LOG_LEVEL>WARN</LOG_LEVEL>",
+      "     <AUTO_RECOVERY>false</AUTO_RECOVERY>"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smith",
+   "title": "Smith's machines",
+   "turns": [
+    {
+     "say": "Every machine Smith_J calibrated should log at DEBUG from now on.",
+     "reply": "I'll set Log Level to DEBUG for Extruder_A1 (now INFO) in machines.xml.",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Machine Model (MODEL): Machine model specifications and capabilities\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Model Reference (MODEL_REF): Reference to the machine model specification\n  Sequence Step (STEP): Individual machine in production sequence\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Facility (FACILITY): Physical building location of the production line\n  Production Line (LINE): Complete production line configuration\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: Every machine Smith_J calibrated should log at DEBUG from now on.\n\nRequest: Every machine Smith_J calibrated should log at DEBUG from now on.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A1']\"}, \"field\": \"LOG_LEVEL\", \"value\": \"DEBUG\"}]}",
+       "thinking": "The user wants to change the LOG_LEVEL field for machines that were calibrated by technician \"Smith_J\" to \"DEBUG\".\n\nLooking at the CURRENT VALUES, I need to find which machines have CALIBRATION.TECHNICIAN=Smith_J:\n\n1. Extruder_A1: CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\n2. Packager_C1: CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\n\nSo I need to modify the LOG_LEVEL field for both Extruder_A1 and Packager_C1 from their current values (INFO and DEBUG respectively) to \"DEBUG\".\n\nWait, let me check again:\n- Extruder_A1: LOG_LEVEL=INFO → needs to change to DEBUG\n- Packager_C1: LOG_LEVEL=DEBUG → already at DEBUG, but I should still write an operation for it or skip it?\n\nThe instruction says \"Every machine Smith_J calibrated should log at DEBUG from now on.\" So if a machine is already at DEBUG, I don't need to write an operation for it. But actually, looking at the format, I should only write operations for machines that need changes. However, Packager_C1 is already at DEBUG, so no change needed there.\n\nActually, let me re-read: \"Every machine Smith_J calibrated should log at DEBUG from now on.\" This means all machines calibrated by Smith_J should have LOG_LEVEL=DEBUG. Since Packager_C1 is already at DEBUG, I only need to modify Extruder_A1.\n\nWait, but the instruction says \"Write one operation per file and field\" - so if a machine doesn't need changing, I don't write an operation for it. Let me check:\n\nExtruder_A1: LOG_LEVEL=INFO → needs to change to DEBUG\nPackager_C1: LOG_LEVEL=DEBUG → already correct, no operation needed",
+       "prompt_tokens": 2434,
+       "output_tokens": 492,
+       "seconds": 22.7,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Extruder_A1']"
+         },
+         "field": "LOG_LEVEL",
+         "value": "DEBUG"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Extruder_A1']",
+       "field": "LOG_LEVEL",
+       "title": "Log Level",
+       "value": "DEBUG",
+       "targets": [
+        {
+         "name": "Extruder_A1",
+         "line": 14,
+         "now": "INFO"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to machines.xml"
+     ],
+     "diff": [
+      {
+       "file": "machines.xml",
+       "lines": [
+        "--- a/machines.xml",
+        "+++ b/machines.xml",
+        "@@ -12,5 +12,5 @@",
+        "     ",
+        "     <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>",
+        "-    <LOG_LEVEL>INFO</LOG_LEVEL>",
+        "+    <LOG_LEVEL>DEBUG</LOG_LEVEL>",
+        "     <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>",
+        "     "
+       ]
+      }
+     ]
+    }
+   ],
+   "diff": [
+    {
+     "file": "machines.xml",
+     "lines": [
+      "--- a/machines.xml",
+      "+++ b/machines.xml",
+      "@@ -12,5 +12,5 @@",
+      "     ",
+      "     <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>",
+      "-    <LOG_LEVEL>INFO</LOG_LEVEL>",
+      "+    <LOG_LEVEL>DEBUG</LOG_LEVEL>",
+      "     <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>",
+      "     "
+     ]
+    }
+   ]
+  },
+  {
+   "id": "north",
+   "title": "The north building",
+   "turns": [
+    {
+     "say": "Both lines in the north building should alarm earlier. Set every machine they use to a HIGH alarm threshold.",
+     "reply": "I'll make these changes:\n  Set Alarm Threshold to HIGH for Extruder_A1 (now MEDIUM) in machines.xml\n  Set Alarm Threshold to HIGH for Cutter_B1 (now LOW) in machines.xml\n  Set Alarm Threshold to HIGH for Packager_C1 (now MEDIUM) in machines.xml",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Production Lines (PRODUCTION_LINES): Collection of all production line configurations\n  Machine Model (MODEL): Machine model specifications and capabilities\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Model Reference (MODEL_REF): Reference to the machine model specification\n  Sequence Step (STEP): Individual machine in production sequence\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: Both lines in the north building should alarm earlier. Set every machine they use to a HIGH alarm threshold.\n\nRequest: Both lines in the north building should alarm earlier. Set every machine they use to a HIGH alarm threshold.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A1']\"}, \"field\": \"ALARM_THRESHOLD\", \"value\": \"HIGH\"}, {\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Cutter_B1']\"}, \"field\": \"ALARM_THRESHOLD\", \"value\": \"HIGH\"}, {\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Packager_C1']\"}, \"field\": \"ALARM_THRESHOLD\", \"value\": \"HIGH\"}]}",
+       "thinking": "The user wants me to set machines used by both production lines in Building_North to have an ALARM_THRESHOLD of \"HIGH\".\n\nLet me identify which machines are used by lines in Building_North:\n\nFrom CURRENT VALUES:\n- LineA: FACILITY=Building_North, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1]\n- LineB: FACILITY=Building_North, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1]\n\nSo the machines in Building_North are:\n- Extruder_A1 (in LineA)\n- Cutter_B1 (in LineA)\n- Packager_C1 (in LineA and LineB)\n- Extruder_A2 (in LineB)\n\nNow I need to check which of these machines have ALARM_THRESHOLD field in their configuration:\n\nFrom CURRENT VALUES:\n- Extruder_A1: ALARM_THRESHOLD=MEDIUM\n- Extruder_A2: ALARM_THRESHOLD=HIGH (already HIGH)\n- Cutter_B1: ALARM_THRESHOLD=LOW\n- Packager_C1: ALARM_THRESHOLD=MEDIUM\n\nSo I need to change:\n- Extruder_A1: MEDIUM → HIGH\n- Cutter_B1: LOW → HIGH\n- Packager_C1: MEDIUM → HIGH\n- Extruder_A2: Already HIGH (no change needed)\n\nThe field name is \"ALARM_THRESHOLD\" based on the available configuration fields list.\n\nLet me write the operations for each machine that needs to be changed:\n\n1. Extruder_A1 in machines.xml - ALARM_THRESHOLD from MEDIUM to HIGH\n2. Cutter_B1 in machines.xml - ALARM_THRESHOLD from LOW to HIGH\n3. Packager_C1 in machines.xml - ALARM_THRESHOLD from MEDIUM to HIGH\n\nExtruder_A2 is already HIGH, so no operation needed for it.",
+       "prompt_tokens": 2465,
+       "output_tokens": 539,
+       "seconds": 24.56,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Extruder_A1']"
+         },
+         "field": "ALARM_THRESHOLD",
+         "value": "HIGH"
+        },
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Cutter_B1']"
+         },
+         "field": "ALARM_THRESHOLD",
+         "value": "HIGH"
+        },
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Packager_C1']"
+         },
+         "field": "ALARM_THRESHOLD",
+         "value": "HIGH"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Extruder_A1']",
+       "field": "ALARM_THRESHOLD",
+       "title": "Alarm Threshold",
+       "value": "HIGH",
+       "targets": [
+        {
+         "name": "Extruder_A1",
+         "line": 15,
+         "now": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Cutter_B1']",
+       "field": "ALARM_THRESHOLD",
+       "title": "Alarm Threshold",
+       "value": "HIGH",
+       "targets": [
+        {
+         "name": "Cutter_B1",
+         "line": 58,
+         "now": "LOW"
+        }
+       ]
+      },
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Packager_C1']",
+       "field": "ALARM_THRESHOLD",
+       "title": "Alarm Threshold",
+       "value": "HIGH",
+       "targets": [
+        {
+         "name": "Packager_C1",
+         "line": 80,
+         "now": "MEDIUM"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to machines.xml",
+      "✅ Applied to machines.xml",
+      "✅ Applied to machines.xml"
+     ],
+     "diff": [
+      {
+       "file": "machines.xml",
+       "lines": [
+        "--- a/machines.xml",
+        "+++ b/machines.xml",
+        "@@ -13,5 +13,5 @@",
+        "     <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>",
+        "     <LOG_LEVEL>INFO</LOG_LEVEL>",
+        "-    <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>",
+        "+    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>",
+        "     ",
+        "     <!-- Unnamed attribute blocks -->",
+        "@@ -56,5 +56,5 @@",
+        "     <ENABLE_TELEMETRY>false</ENABLE_TELEMETRY>",
+        "     <LOG_LEVEL>ERROR</LOG_LEVEL>",
+        "-    <ALARM_THRESHOLD>LOW</ALARM_THRESHOLD>",
+        "+    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>",
+        "     ",
+        "     <CALIBRATION>",
+        "@@ -78,5 +78,5 @@",
+        "     <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>",
+        "     <LOG_LEVEL>DEBUG</LOG_LEVEL>",
+        "-    <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>",
+        "+    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>",
+        "     ",
+        "     <CALIBRATION>"
+       ]
+      }
+     ]
+    }
+   ],
+   "diff": [
+    {
+     "file": "machines.xml",
+     "lines": [
+      "--- a/machines.xml",
+      "+++ b/machines.xml",
+      "@@ -13,5 +13,5 @@",
+      "     <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>",
+      "     <LOG_LEVEL>INFO</LOG_LEVEL>",
+      "-    <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>",
+      "+    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>",
+      "     ",
+      "     <!-- Unnamed attribute blocks -->",
+      "@@ -56,5 +56,5 @@",
+      "     <ENABLE_TELEMETRY>false</ENABLE_TELEMETRY>",
+      "     <LOG_LEVEL>ERROR</LOG_LEVEL>",
+      "-    <ALARM_THRESHOLD>LOW</ALARM_THRESHOLD>",
+      "+    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>",
+      "     ",
+      "     <CALIBRATION>",
+      "@@ -78,5 +78,5 @@",
+      "     <ENABLE_TELEMETRY>true</ENABLE_TELEMETRY>",
+      "     <LOG_LEVEL>DEBUG</LOG_LEVEL>",
+      "-    <ALARM_THRESHOLD>MEDIUM</ALARM_THRESHOLD>",
+      "+    <ALARM_THRESHOLD>HIGH</ALARM_THRESHOLD>",
+      "     ",
+      "     <CALIBRATION>"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jam",
+   "title": "Make it better",
+   "turns": [
+    {
+     "say": "make it better",
+     "reply": "What specific improvements would you like? For example: lower temperatures, higher speeds, better logging levels, more frequent maintenance, or something else?",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: make it better\n\nRequest: make it better",
+       "response": "{\"op\": \"clarify\", \"question\": \"What specific improvements would you like? For example: lower temperatures, higher speeds, better logging levels, more frequent maintenance, or something else?\"}",
+       "thinking": "The user says \"make it better\" which is very vague. This could mean many different things - improve performance, reduce errors, optimize settings, etc. I need to ask for clarification about what specific improvements they want.\n\nLooking at the current values, I can see various machines and production lines with different configurations. Without knowing what aspect should be \"better\", I cannot make any assumptions about which fields to modify or how.\n\nI should ask a clarifying question to understand what improvements are desired.",
+       "prompt_tokens": 2376,
+       "output_tokens": 143,
+       "seconds": 7.39,
+       "operations": [
+        {
+         "op": "clarify",
+         "question": "What specific improvements would you like? For example: lower temperatures, higher speeds, better logging levels, more frequent maintenance, or something else?"
+        }
+       ]
+      }
+     ],
+     "proposal": [],
+     "applied": [],
+     "diff": []
+    },
+    {
+     "say": "The packager keeps jamming. Slow its conveyor down by a fifth.",
+     "reply": "I'll set Conveyor Speed to 20 for Packager_C1 (now 25) in machines.xml.",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Target Output (TARGET_OUTPUT_UNITS): Target number of units to produce per shift\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: make it better\nAssistant: What specific improvements would you like? For example: lower temperatures, higher speeds, better logging levels, more frequent maintenance, or something else?\nUser: The packager keeps jamming. Slow its conveyor down by a fifth.\n\nRequest: The packager keeps jamming. Slow its conveyor down by a fifth.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Packager_C1']\"}, \"field\": \"CONVEYOR_SPEED\", \"value\": \"20\"}]}",
+       "thinking": "The user wants to slow down the packager's conveyor speed by a fifth (20% reduction).\n\nLooking at the CURRENT VALUES, I need to find which machines are of type PACKAGER and have a CONVEYOR_SPEED field.\n\nFrom machine_models.xml:\n- MODEL PKG_800: CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50\n\nFrom machines.xml:\n- Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25\n\nSo there's one packager machine (Packager_C1) with CONVEYOR_SPEED=25.\n\nThe user wants to slow it down by a fifth (20% reduction).\nCurrent value: 25\nReduction: 25 * 0.2 = 5\nNew value: 25 - 5 = 20\n\nI need to modify the CONVEYOR_SPEED field on Packager_C1 in machines.xml.\n\nThe operation should be:\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Packager_C1']\"}, \"field\": \"CONVEYOR_SPEED\", \"value\": \"20\"}\n\nWait, let me check if there are other packagers. Looking at the machines.xml:\n- Extruder_A1 (EXTRUDER)\n- Extruder_A2 (EXTRUDER)\n- Cutter_B1 (CUTTER)\n- Packager_C1 (PACKAGER)\n\nOnly one packager exists. So I only need to modify Packager_C1.\n\nThe field name is CONVEYOR_SPEED (not MAX_CONVEYOR_SPEED, which is in the model definition).\n\nLet me write the operation.",
+       "prompt_tokens": 2454,
+       "output_tokens": 439,
+       "seconds": 20.21,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Packager_C1']"
+         },
+         "field": "CONVEYOR_SPEED",
+         "value": "20"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Packager_C1']",
+       "field": "CONVEYOR_SPEED",
+       "title": "Conveyor Speed",
+       "value": "20",
+       "targets": [
+        {
+         "name": "Packager_C1",
+         "line": 72,
+         "now": "25"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to machines.xml"
+     ],
+     "diff": [
+      {
+       "file": "machines.xml",
+       "lines": [
+        "--- a/machines.xml",
+        "+++ b/machines.xml",
+        "@@ -70,5 +70,5 @@",
+        "     <MODEL_REF>PKG_800</MODEL_REF>",
+        "     ",
+        "-    <CONVEYOR_SPEED>25</CONVEYOR_SPEED>",
+        "+    <CONVEYOR_SPEED>20</CONVEYOR_SPEED>",
+        "     <SEAL_TEMPERATURE>180</SEAL_TEMPERATURE>",
+        "     <LABEL_POSITION_X>50</LABEL_POSITION_X>"
+       ]
+      }
+     ]
+    }
+   ],
+   "diff": [
+    {
+     "file": "machines.xml",
+     "lines": [
+      "--- a/machines.xml",
+      "+++ b/machines.xml",
+      "@@ -70,5 +70,5 @@",
+      "     <MODEL_REF>PKG_800</MODEL_REF>",
+      "     ",
+      "-    <CONVEYOR_SPEED>25</CONVEYOR_SPEED>",
+      "+    <CONVEYOR_SPEED>20</CONVEYOR_SPEED>",
+      "     <SEAL_TEMPERATURE>180</SEAL_TEMPERATURE>",
+      "     <LABEL_POSITION_X>50</LABEL_POSITION_X>"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "premium",
+   "title": "Premium recipe",
+   "turns": [
+    {
+     "say": "The premium recipe's extruder temperature is a little low. Raise it 10.",
+     "reply": "I'll set Temperature to 250 for PremiumWidget EXTRUDER_SETTINGS (now 240) in recipes.xml.",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Max Seal Temperature (MAX_SEAL_TEMPERATURE): Maximum safe sealing temperature in Celsius\n  Max Temperature (MAX_TEMPERATURE): Maximum safe operating temperature in Celsius\n  Seal Temperature (SEAL_TEMPERATURE): Heat sealing temperature in Celsius\n  Temperature (TEMPERATURE): Operating temperature setpoint in Celsius\n  Temperature Setpoint (TEMPERATURE_SETPOINT): Target operating temperature in Celsius\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: The premium recipe's extruder temperature is a little low. Raise it 10.\n\nRequest: The premium recipe's extruder temperature is a little low. Raise it 10.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"recipes.xml\", \"selector\": {\"path\": \"//RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS\"}, \"field\": \"TEMPERATURE\", \"value\": \"250\"}]}",
+       "thinking": "The user wants to increase the extruder temperature in the PremiumWidget recipe by 10 degrees.\n\nLooking at the CURRENT VALUES, I can see:\n- recipes.xml RECIPE PremiumWidget has EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\n\nThe field tag for extruder temperature in the recipe is \"TEMPERATURE\" inside the EXTRUDER_SETTINGS block.\n\nCurrent value: 240\nNew value: 240 + 10 = 250\n\nI need to write an operation to modify this field in recipes.xml.\n\nThe XPath should be: //RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS/TEMPERATURE\n\nLet me construct the operation:\n{\"op\": \"modify_field\", \"file\": \"recipes.xml\", \"selector\": {\"path\": \"//RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS\"}, \"field\": \"TEMPERATURE\", \"value\": \"250\"}\n\nWait, I need to check the format. Looking at the operation examples in the instructions:\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nSo the selector path should match the element containing the field. For recipes, it would be:\n{\"path\": \"//RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS\"}\n\nAnd the field is \"TEMPERATURE\" (not \"Temperature\" or any other variation).\n\nLet me verify this is correct based on the CURRENT VALUES structure:\nrecipes.xml RECIPE PremiumWidget: ... EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\n\nYes, so the field tag is \"TEMPERATURE\" inside \"EXTRUDER_SETTINGS\".\n\nThe operation should be:\n{\"op\": \"modify_field\", \"file\": \"recipes.xml\", \"selector\": {\"path\": \"//RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS\"}, \"field\": \"TEMPERATURE\", \"value\": \"250\"}",
+       "prompt_tokens": 2485,
+       "output_tokens": 536,
+       "seconds": 25.65,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "recipes.xml",
+         "selector": {
+          "path": "//RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS"
+         },
+         "field": "TEMPERATURE",
+         "value": "250"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "recipes.xml",
+       "selector": "//RECIPE[NAME='PremiumWidget']/EXTRUDER_SETTINGS",
+       "field": "TEMPERATURE",
+       "title": "Temperature",
+       "value": "250",
+       "targets": [
+        {
+         "name": "PremiumWidget EXTRUDER_SETTINGS",
+         "line": 43,
+         "now": "240"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to recipes.xml"
+     ],
+     "diff": [
+      {
+       "file": "recipes.xml",
+       "lines": [
+        "--- a/recipes.xml",
+        "+++ b/recipes.xml",
+        "@@ -41,5 +41,5 @@",
+        "     ",
+        "     <EXTRUDER_SETTINGS>",
+        "-      <TEMPERATURE>240</TEMPERATURE>",
+        "+      <TEMPERATURE>250</TEMPERATURE>",
+        "       <PRESSURE>180</PRESSURE>",
+        "       <SPEED>40</SPEED>"
+       ]
+      }
+     ]
+    }
+   ],
+   "diff": [
+    {
+     "file": "recipes.xml",
+     "lines": [
+      "--- a/recipes.xml",
+      "+++ b/recipes.xml",
+      "@@ -41,5 +41,5 @@",
+      "     ",
+      "     <EXTRUDER_SETTINGS>",
+      "-      <TEMPERATURE>240</TEMPERATURE>",
+      "+      <TEMPERATURE>250</TEMPERATURE>",
+      "       <PRESSURE>180</PRESSURE>",
+      "       <SPEED>40</SPEED>"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blade",
+   "title": "A field it lacks",
+   "turns": [
+    {
+     "say": "Set the blade speed on Extruder_A1 to 4000.",
+     "reply": "Extruder_A1 is an extruder machine and doesn't have a blade speed setting. Did you mean to set the blade speed on Cutter_B1 instead, or did you want to modify a different field on Extruder_A1?",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Speed (MAX_SPEED_RPM): Maximum safe rotational speed in RPM\n  Speed (SPEED): Operating speed in RPM\n  Speed (RPM) (SPEED_RPM): Rotational speed in revolutions per minute\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: Set the blade speed on Extruder_A1 to 4000.\n\nRequest: Set the blade speed on Extruder_A1 to 4000.",
+       "response": "{\"op\": \"clarify\", \"question\": \"Extruder_A1 is an extruder machine and doesn't have a blade speed setting. Did you mean to set the blade speed on Cutter_B1 instead, or did you want to modify a different field on Extruder_A1?\"}",
+       "thinking": "The user wants to set the blade speed on Extruder_A1 to 4000.\n\nLooking at the CURRENT VALUES, I need to find:\n1. The machine Extruder_A1 in machines.xml\n2. Check if it has a BLADE_SPEED field\n\nFrom the current values:\n- machines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\n\nI notice that Extruder_A1 does NOT have a BLADE_SPEED field in its configuration. Looking at the available fields, BLADE_SPEED is listed as a field for CUTTER machines (see Cutter_B1 which has BLADE_SPEED=3200).\n\nExtruder_A1 is an EXTRUDER type machine, not a CUTTER. Extruders typically don't have blade speeds - they have temperature, pressure, and speed settings.\n\nThis seems like the user might be confused about which machine has blade speed capability. However, I should check if there's any field that could match \"blade speed\" on an extruder... Looking at the fields available:\n- Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM - this is for cutters\n\nThe user is asking to set blade speed on Extruder_A1, but Extruder_A1 doesn't have a BLADE_SPEED field. This could mean:\n1. The user made an error and meant a different machine (like Cutter_B1)\n2. The user wants me to clarify which machine they mean\n\nSince the request is asking for something that doesn't exist on the target object, I should ask for clarification about which machine they want to modify or if they meant a different field.\n\n\nActually, wait - let me re-read the instructions. It says \"Ask one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when the request could reasonably mean two different changes, or names something that does not exist.\"\n\nSince Extruder_A1 doesn't have a BLADE_SPEED field, this is a case where the requested field doesn't exist on the target object. I should clarify with the user.",
+       "prompt_tokens": 2449,
+       "output_tokens": 601,
+       "seconds": 28.38,
+       "operations": [
+        {
+         "op": "clarify",
+         "question": "Extruder_A1 is an extruder machine and doesn't have a blade speed setting. Did you mean to set the blade speed on Cutter_B1 instead, or did you want to modify a different field on Extruder_A1?"
+        }
+       ]
+      }
+     ],
+     "proposal": [],
+     "applied": [],
+     "diff": []
+    }
+   ],
+   "diff": []
+  },
+  {
+   "id": "limit",
+   "title": "Past the rating",
+   "turns": [
+    {
+     "say": "Push Extruder_A1 to 320 degrees.",
+     "reply": "I'll set Temperature Setpoint to 320 for Extruder_A1 (now 220) in machines.xml.",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: Push Extruder_A1 to 320 degrees.\n\nRequest: Push Extruder_A1 to 320 degrees.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A1']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"320\"}]}",
+       "thinking": "The user wants to change the temperature of Extruder_A1 to 320 degrees.\n\nLooking at the CURRENT VALUES, I can see:\n- machines.xml MACHINE Extruder_A1 has TEMPERATURE_SETPOINT=220\n\nI need to modify this field from 220 to 320.\n\nThe operation should be:\n- file: \"machines.xml\"\n- selector: {\"path\": \"//MACHINE[NAME='Extruder_A1']\"}\n- field: \"TEMPERATURE_SETPOINT\"\n- value: \"320\"\n\nLet me write the JSON response with this operation.",
+       "prompt_tokens": 2394,
+       "output_tokens": 191,
+       "seconds": 9.54,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "machines.xml",
+         "selector": {
+          "path": "//MACHINE[NAME='Extruder_A1']"
+         },
+         "field": "TEMPERATURE_SETPOINT",
+         "value": "320"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "machines.xml",
+       "selector": "//MACHINE[NAME='Extruder_A1']",
+       "field": "TEMPERATURE_SETPOINT",
+       "title": "Temperature Setpoint",
+       "value": "320",
+       "targets": [
+        {
+         "name": "Extruder_A1",
+         "line": 8,
+         "now": "220"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to machines.xml"
+     ],
+     "diff": [
+      {
+       "file": "machines.xml",
+       "lines": [
+        "--- a/machines.xml",
+        "+++ b/machines.xml",
+        "@@ -6,5 +6,5 @@",
+        "     <MODEL_REF>EXT_3000</MODEL_REF>",
+        "     ",
+        "-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>",
+        "+    <TEMPERATURE_SETPOINT>320</TEMPERATURE_SETPOINT>",
+        "     <PRESSURE_LIMIT>150</PRESSURE_LIMIT>",
+        "     <SPEED_RPM>45</SPEED_RPM>"
+       ]
+      }
+     ]
+    }
+   ],
+   "diff": [
+    {
+     "file": "machines.xml",
+     "lines": [
+      "--- a/machines.xml",
+      "+++ b/machines.xml",
+      "@@ -6,5 +6,5 @@",
+      "     <MODEL_REF>EXT_3000</MODEL_REF>",
+      "     ",
+      "-    <TEMPERATURE_SETPOINT>220</TEMPERATURE_SETPOINT>",
+      "+    <TEMPERATURE_SETPOINT>320</TEMPERATURE_SETPOINT>",
+      "     <PRESSURE_LIMIT>150</PRESSURE_LIMIT>",
+      "     <SPEED_RPM>45</SPEED_RPM>"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "title": "Faster budget runs",
+   "turns": [
+    {
+     "say": "Cut the budget widget's cycle time by a third and double its batch size.",
+     "reply": "I'll make these changes:\n  Set Cycle Time to 20 for BudgetWidget (now 30) in recipes.xml\n  Set Batch Size to 2000 for BudgetWidget (now 1000) in recipes.xml",
+     "kind": "edit",
+     "context": {
+      "objects": 13,
+      "fields": 64,
+      "state_lines": 13,
+      "changed_so_far": false
+     },
+     "attempts": [
+      {
+       "model": "qwen3.5:9b",
+       "system": "You edit XML configuration files for a user who describes changes in plain language.\n\nYou are given:\n- CURRENT VALUES: every named object, its file and element tag, and its fields as they are now.\n- FIELDS: the catalog of field tags with readable titles and descriptions.\n\nHow to work out a request:\n1. Find the targets. The user may name objects directly, or describe them through\n   other objects (\"whatever feeds Line B\", \"the machines in the north building\").\n   Follow those links through CURRENT VALUES, across files, until you have exact names.\n2. Find the field by meaning, not by wording. \"Heat\" or \"how hot it runs\" is a\n   temperature setpoint; \"metrics\", \"logging\", \"speed\" map to the field whose title\n   or description says so. Prefer the field on the object being targeted: a\n   machine's own setting, not a recipe's, unless the user talks about recipes.\n3. Work out the value. A relative change (\"15 degrees cooler\", \"double it\") is\n   computed from the CURRENT VALUES of each target, so different targets may get\n   different values. Keep the format of the existing value.\n4. Check the field exists on each target: it must appear on that object's line in\n   CURRENT VALUES. A field inside a block, like TEMPERATURE inside\n   EXTRUDER_SETTINGS={...}, is reached by putting the block in the XPath:\n   //RECIPE[NAME='X']/EXTRUDER_SETTINGS with field TEMPERATURE.\n5. Write one operation per file and field, with an XPath that matches exactly the\n   targets, by name: //MACHINE[NAME='A' or NAME='B'].\n\nOperation format (field is the XML tag, never the title):\n{\"op\": \"modify_field\", \"file\": \"machines.xml\", \"selector\": {\"path\": \"//MACHINE[NAME='Extruder_A2']\"}, \"field\": \"TEMPERATURE_SETPOINT\", \"value\": \"205\"}\n\nWhen different targets need different values, write one operation per target.\n\nAsk one short question instead, as [{\"op\": \"clarify\", \"question\": \"...\"}], only when\nthe request could reasonably mean two different changes, or names something that\ndoes not exist. Never invent names, files or fields.\n\nReply with a JSON object: {\"operations\": [ ... ]}",
+       "prompt": "CURRENT VALUES:\nmachine_models.xml MODEL EXT_3000: MANUFACTURER=TechCorp, CATEGORY=EXTRUDER, MAX_TEMPERATURE=300, MAX_PRESSURE=200, MAX_SPEED_RPM=60, POWER_CONSUMPTION_KW=45, WARRANTY_MONTHS=24, MTBF_HOURS=15000\nmachine_models.xml MODEL CUT_500: MANUFACTURER=PrecisionTech, CATEGORY=CUTTER, MAX_BLADE_SPEED=5000, MAX_CUTTING_DEPTH=10.0, POWER_CONSUMPTION_KW=22, WARRANTY_MONTHS=18, MTBF_HOURS=12000\nmachine_models.xml MODEL PKG_800: MANUFACTURER=PackSystems, CATEGORY=PACKAGER, MAX_CONVEYOR_SPEED=50, MAX_SEAL_TEMPERATURE=250, PACKAGES_PER_MINUTE=80, POWER_CONSUMPTION_KW=18, WARRANTY_MONTHS=36, MTBF_HOURS=20000\nmachines.xml MACHINE Extruder_A1: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=2400, ENABLE_TELEMETRY=true, LOG_LEVEL=INFO, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2024-12-15; NEXT_DUE=2025-03-15; TECHNICIAN=Smith_J}\nmachines.xml MACHINE Extruder_A2: TYPE=EXTRUDER, MODEL_REF=EXT_3000, TEMPERATURE_SETPOINT=220, PRESSURE_LIMIT=150, SPEED_RPM=45, MAINTENANCE_HOURS=1800, ENABLE_TELEMETRY=true, LOG_LEVEL=WARN, ALARM_THRESHOLD=HIGH, CALIBRATION={LAST_DATE=2025-01-10; NEXT_DUE=2025-04-10; TECHNICIAN=Chen_L}\nmachines.xml MACHINE Cutter_B1: TYPE=CUTTER, MODEL_REF=CUT_500, BLADE_SPEED=3200, CUTTING_DEPTH=5.5, COOLANT_FLOW=12, MAINTENANCE_HOURS=1200, ENABLE_TELEMETRY=false, LOG_LEVEL=ERROR, ALARM_THRESHOLD=LOW, CALIBRATION={LAST_DATE=2024-11-20; NEXT_DUE=2025-02-20; TECHNICIAN=Rodriguez_M}\nmachines.xml MACHINE Packager_C1: TYPE=PACKAGER, MODEL_REF=PKG_800, CONVEYOR_SPEED=25, SEAL_TEMPERATURE=180, LABEL_POSITION_X=50, LABEL_POSITION_Y=30, MAINTENANCE_HOURS=3000, ENABLE_TELEMETRY=true, LOG_LEVEL=DEBUG, ALARM_THRESHOLD=MEDIUM, CALIBRATION={LAST_DATE=2025-01-05; NEXT_DUE=2025-04-05; TECHNICIAN=Smith_J}\nproduction_lines.xml LINE LineA: TYPE=PRIMARY, FACILITY=Building_North, SHIFT_HOURS=16, TARGET_OUTPUT_UNITS=5000, QUALITY_THRESHOLD=98.5, MACHINE_SEQUENCE=[Extruder_A1, Cutter_B1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=INFO, AUTO_RECOVERY=true\nproduction_lines.xml LINE LineB: TYPE=SECONDARY, FACILITY=Building_North, SHIFT_HOURS=8, TARGET_OUTPUT_UNITS=2500, QUALITY_THRESHOLD=97.0, MACHINE_SEQUENCE=[Extruder_A2, Packager_C1], ENABLE_METRICS=false, LOG_LEVEL=WARN, AUTO_RECOVERY=false\nproduction_lines.xml LINE LineC_Overflow: TYPE=OVERFLOW, FACILITY=Building_South, SHIFT_HOURS=24, TARGET_OUTPUT_UNITS=1000, QUALITY_THRESHOLD=95.0, MACHINE_SEQUENCE=[Extruder_A1, Packager_C1], ENABLE_METRICS=true, LOG_LEVEL=DEBUG, AUTO_RECOVERY=true\nrecipes.xml RECIPE StandardWidget: PRODUCT_CODE=WDG-001, VERSION=2.3, MATERIAL_PRIMARY=Polymer_A, MATERIAL_SECONDARY=Additive_B12, BATCH_SIZE=500, CYCLE_TIME_SECONDS=45, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.05; WEIGHT_TOLERANCE=2.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=220; PRESSURE=150; SPEED=45}\nrecipes.xml RECIPE PremiumWidget: PRODUCT_CODE=WDG-002, VERSION=1.8, MATERIAL_PRIMARY=Polymer_X, MATERIAL_SECONDARY=Additive_C5, BATCH_SIZE=250, CYCLE_TIME_SECONDS=60, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.02; WEIGHT_TOLERANCE=1.0; VISUAL_INSPECTION=true}, EXTRUDER_SETTINGS={TEMPERATURE=240; PRESSURE=180; SPEED=40}\nrecipes.xml RECIPE BudgetWidget: PRODUCT_CODE=WDG-BUDGET, VERSION=3.1, MATERIAL_PRIMARY=Polymer_Basic, MATERIAL_SECONDARY=Filler_X1, BATCH_SIZE=1000, CYCLE_TIME_SECONDS=30, QUALITY_CHECKS={DIMENSION_TOLERANCE=0.10; WEIGHT_TOLERANCE=5.0; VISUAL_INSPECTION=false}, EXTRUDER_SETTINGS={TEMPERATURE=200; PRESSURE=120; SPEED=50}\n\nAvailable configuration fields:\n  Cycle Time (CYCLE_TIME_SECONDS): Time required to complete one production cycle in seconds\n  Batch Size (BATCH_SIZE): Number of units produced in a single production batch\n  Cutting Depth (CUTTING_DEPTH): Depth of cut in millimeters\n  Max Cutting Depth (MAX_CUTTING_DEPTH): Maximum cutting depth capability in millimeters\n  Target Output (TARGET_OUTPUT_UNITS): Target number of units to produce per shift\n  Mean Time Between Failures (MTBF_HOURS): Average operating hours between failures\n  Blade Speed (BLADE_SPEED): Rotational speed of cutting blade in RPM\n  Category (CATEGORY): Type category of machine model (EXTRUDER/CUTTER/PACKAGER)\n  Coolant Flow (COOLANT_FLOW): Coolant flow rate for cutting operations in liters per minute\n  Enable Telemetry (ENABLE_TELEMETRY): Send real-time machine data to monitoring systems\n  Alarm Threshold (ALARM_THRESHOLD): Sensitivity level for triggering machine alarms (LOW/MEDIUM/HIGH)\n  Auto Recovery (AUTO_RECOVERY): Enable automatic recovery from faults without operator intervention\n  Calibration (CALIBRATION): Calibration schedule and technician information for the machine\n  Conveyor Speed (CONVEYOR_SPEED): Speed of packaging conveyor belt in meters per minute\n  Dimension Tolerance (DIMENSION_TOLERANCE): Acceptable deviation from target dimensions in millimeters\n  Enable Metrics (ENABLE_METRICS): Collect and report production metrics and statistics\n  Extruder Settings (EXTRUDER_SETTINGS): Temperature and pressure settings for extrusion process\n  Facility (FACILITY): Physical building location of the production line\n  Last Calibration Date (LAST_DATE): Date when machine was last calibrated\n  Production Line (LINE): Complete production line configuration\n  Log Level (LOG_LEVEL): Verbosity of system logging (ERROR/WARN/INFO/DEBUG)\n  Machine (MACHINE): Individual manufacturing machine configuration\n  Machines (MACHINES): Collection of all manufacturing machines\n  Machine Models (MACHINE_MODELS): Catalog of machine model specifications\n  Machine Sequence (MACHINE_SEQUENCE): Ordered list of machines in the production line\n  Manufacturer (MANUFACTURER): Company that manufactured this machine model\n  Primary Material (MATERIAL_PRIMARY): Main raw material used in production\n  Secondary Material (MATERIAL_SECONDARY): Additive or filler material used in production\n  Maintenance Hours (MAINTENANCE_HOURS): Operating hours remaining until next scheduled maintenance\n  Max Blade Speed (MAX_BLADE_SPEED): Maximum safe blade rotation speed in RPM\n  Max Conveyor Speed (MAX_CONVEYOR_SPEED): Maximum safe conveyor speed\n  Max Pressure (MAX_PRESSURE): Maximum operating pressure rating in PSI\n\nChanged from the defaults so far:\nNothing yet\n\nConversation so far:\n[Conversation so far:]\nUser: Cut the budget widget's cycle time by a third and double its batch size.\n\nRequest: Cut the budget widget's cycle time by a third and double its batch size.",
+       "response": "{\"operations\": [{\"op\": \"modify_field\", \"file\": \"recipes.xml\", \"selector\": {\"path\": \"//RECIPE[PRODUCT_CODE='WDG-BUDGET']\"}, \"field\": \"CYCLE_TIME_SECONDS\", \"value\": \"20\"}, {\"op\": \"modify_field\", \"file\": \"recipes.xml\", \"selector\": {\"path\": \"//RECIPE[PRODUCT_CODE='WDG-BUDGET']\"}, \"field\": \"BATCH_SIZE\", \"value\": \"2000\"}]}",
+       "thinking": "The user wants to modify the BudgetWidget recipe in recipes.xml. They want to:\n1. Cut the cycle time by a third (reduce it to 2/3 of current value)\n2. Double the batch size\n\nLooking at CURRENT VALUES for RECIPE BudgetWidget:\n- CYCLE_TIME_SECONDS=30\n- BATCH_SIZE=1000\n\nNew values would be:\n- CYCLE_TIME_SECONDS = 30 * (2/3) = 20\n- BATCH_SIZE = 1000 * 2 = 2000\n\nThe field names in the XML are:\n- CYCLE_TIME_SECONDS\n- BATCH_SIZE\n\nI need to write an operation for recipes.xml with the selector targeting RECIPE BudgetWidget.\n\nLet me check the format:\n{\"op\": \"modify_field\", \"file\": \"recipes.xml\", \"selector\": {\"path\": \"//RECIPE[NAME='BudgetWidget']\"}, \"field\": \"CYCLE_TIME_SECONDS\", \"value\": \"20\"}\n\nAnd another for BATCH_SIZE.\n\nWait, I need to check if there's a NAME attribute on RECIPE elements. Looking at the CURRENT VALUES:\nrecipes.xml RECIPE StandardWidget: ...\nrecipes.xml RECIPE PremiumWidget: ...\nrecipes.xml RECIPE BudgetWidget: ...\n\nSo the element tag is RECIPE and it has PRODUCT_CODE but I don't see a NAME field in the current values. Let me check if there's a way to identify the recipe. Looking at the data, it seems like the identifier might be the PRODUCT_CODE or we need to use the full path with whatever attribute exists.\n\nLooking more carefully at the CURRENT VALUES format:\n\"recipes.xml RECIPE StandardWidget: ...\"\n\nThis suggests the element has some identifier. In the operation format example, they used \"//MACHINE[NAME='Extruder_A2']\". \n\nI'll need to find what field identifies a RECIPE element. Looking at the fields available, I don't see a \"NAME\" field listed for recipes in the CURRENT VALUES. The PRODUCT_CODE might be the identifier, or there might be an implicit NAME attribute not shown.\n\n\nSince the example uses \"//MACHINE[NAME='Extruder_A2']\", I should check if RECIPE elements have a similar structure. Looking at the data format, it appears each recipe line starts with \"recipes.xml RECIPE [Name]:\" which suggests there might be a NAME attribute or the identifier is embedded in the element itself.\n\nGiven the pattern from machines.xml where MACHINE elements use NAME attributes, I'll assume RECIPE elements follow the same convention and use PRODUCT_CODE as the identifier since that's what distinguishes them in the current values.\n\nActually, looking at the operation format more carefully, the selector path should match the XML structure. If RECIPE elements have a NAME attribute (like MACHINE does), I should use that. But from the CURRENT VALUES shown, I only see PRODUCT_CODE listed for recipes.\n\nLet me reconsider - the example shows \"//MACHINE[NAME='Extruder_A2']\" which suggests MACHINE has a NAME attribute. For RECIPE, I need to determine what attribute identifies it. Since PRODUCT_CODE is the distinguishing field shown, I'll use that in the XPath selector.\n\nActually, I should check if there's a NAME field available for RECIPE elements. Looking at the fields list, I don't see \"NAME\" listed as an available configuration field for recipes specifically. The fields shown are mostly for machines and models.\n\nGiven the pattern from the example operation format, I'll construct the selector using what appears to identify the recipe element. Since PRODUCT_CODE is the distinguishing identifier shown in the current values, I'll use that in my XPath selector.\n\nLet me write the operations:\n\n```json\n{\n  \"operations\": [\n    {\n      \"op\": \"modify_field\",\n      \"file\": \"recipes.xml\",\n      \"selector\": {\"path\": \"//RECIPE[PRODUCT_CODE='WDG-BUDGET']\"},\n      \"field\": \"CYCLE_TIME_SECONDS\",\n      \"value\": \"20\"\n    },\n    {\n      \"op\": \"modify_field\",\n      \"file\": \"recipes.xml\",\n      \"selector\": {\"path\": \"//RECIPE[PRODUCT_CODE='WDG-BUDGET']\"},\n      \"field\": \"BATCH_SIZE\",\n      \"value\": \"2000\"\n    }\n  ]\n}\n```\n\nWait, I need to reconsider the field names. Looking at the CURRENT VALUES for BudgetWidget:\n- CYCLE_TIME_SECONDS=30\n- BATCH_SIZE=1000\n\nAnd from the Available configuration fields list:\n- Cycle Time (CYCLE_TIME_SECONDS)\n- Batch Size (BATCH_SIZE)\n\nSo the field tags are CYCLE_TIME_SECONDS and BATCH_SIZE, which matches what I have.\n\nFor the selector path, I need to match how RECIPE elements are identified in the XML. Since the example uses \"//MACHINE[NAME='Extruder_A2']\", I should check if RECIPE has a similar attribute. Looking at the CURRENT VALUES format, it shows \"recipes.xml RECIPE StandardWidget:\" which suggests there might be a NAME or PRODUCT_CODE attribute.\n\nGiven that PRODUCT_CODE is shown in the current values and appears to be the distinguishing identifier for recipes, I'll use that in my XPath selector.",
+       "prompt_tokens": 2437,
+       "output_tokens": 1247,
+       "seconds": 55.74,
+       "operations": [
+        {
+         "op": "modify_field",
+         "file": "recipes.xml",
+         "selector": {
+          "path": "//RECIPE[PRODUCT_CODE='WDG-BUDGET']"
+         },
+         "field": "CYCLE_TIME_SECONDS",
+         "value": "20"
+        },
+        {
+         "op": "modify_field",
+         "file": "recipes.xml",
+         "selector": {
+          "path": "//RECIPE[PRODUCT_CODE='WDG-BUDGET']"
+         },
+         "field": "BATCH_SIZE",
+         "value": "2000"
+        }
+       ]
+      }
+     ],
+     "proposal": [
+      {
+       "file": "recipes.xml",
+       "selector": "//RECIPE[PRODUCT_CODE='WDG-BUDGET']",
+       "field": "CYCLE_TIME_SECONDS",
+       "title": "Cycle Time",
+       "value": "20",
+       "targets": [
+        {
+         "name": "BudgetWidget",
+         "line": 57,
+         "now": "30"
+        }
+       ]
+      },
+      {
+       "file": "recipes.xml",
+       "selector": "//RECIPE[PRODUCT_CODE='WDG-BUDGET']",
+       "field": "BATCH_SIZE",
+       "title": "Batch Size",
+       "value": "2000",
+       "targets": [
+        {
+         "name": "BudgetWidget",
+         "line": 56,
+         "now": "1000"
+        }
+       ]
+      }
+     ],
+     "applied": [
+      "✅ Applied to recipes.xml",
+      "✅ Applied to recipes.xml"
+     ],
+     "diff": [
+      {
+       "file": "recipes.xml",
+       "lines": [
+        "--- a/recipes.xml",
+        "+++ b/recipes.xml",
+        "@@ -54,6 +54,6 @@",
+        "     <MATERIAL_PRIMARY>Polymer_Basic</MATERIAL_PRIMARY>",
+        "     <MATERIAL_SECONDARY>Filler_X1</MATERIAL_SECONDARY>",
+        "-    <BATCH_SIZE>1000</BATCH_SIZE>",
+        "-    <CYCLE_TIME_SECONDS>30</CYCLE_TIME_SECONDS>",
+        "+    <BATCH_SIZE>2000</BATCH_SIZE>",
+        "+    <CYCLE_TIME_SECONDS>20</CYCLE_TIME_SECONDS>",
+        "     ",
+        "     <QUALITY_CHECKS>"
+       ]
+      }
+     ]
+    }
+   ],
+   "diff": [
+    {
+     "file": "recipes.xml",
+     "lines": [
+      "--- a/recipes.xml",
+      "+++ b/recipes.xml",
+      "@@ -54,6 +54,6 @@",
+      "     <MATERIAL_PRIMARY>Polymer_Basic</MATERIAL_PRIMARY>",
+      "     <MATERIAL_SECONDARY>Filler_X1</MATERIAL_SECONDARY>",
+      "-    <BATCH_SIZE>1000</BATCH_SIZE>",
+      "-    <CYCLE_TIME_SECONDS>30</CYCLE_TIME_SECONDS>",
+      "+    <BATCH_SIZE>2000</BATCH_SIZE>",
+      "+    <CYCLE_TIME_SECONDS>20</CYCLE_TIME_SECONDS>",
+      "     ",
+      "     <QUALITY_CHECKS>"
+     ]
+    }
+   ]
+  }
+ ]
+}

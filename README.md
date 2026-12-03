@@ -136,6 +136,25 @@ files outside `input_files/`, malformed or empty selectors, missing fields and
 incomplete operations, a batch with one bad operation, a model reply missing
 its value, an unavailable model, and the wording of the approval summary.
 
+## Recording sessions
+
+`record_demo.py` runs scripted conversations through the same request and
+apply path as the chat, each against a fresh copy of `defaults/`, and saves
+everything about them: the prompt, the model's reasoning and reply, the
+operations, anything validation refused, the elements each selector matched
+with their line numbers, and the diff each approved turn made. Approval is
+scripted. Nothing in the output is written by hand.
+
+```bash
+OLLAMA_MODEL=qwen3.5:9b python record_demo.py demo/scenarios.json demo/sessions.json
+```
+
+`demo/sessions.json` holds the eight conversations in `demo/scenarios.json`,
+recorded with `qwen3.5:9b`. Seven did what was asked. One did not: asked to
+push Extruder_A1 to 320 degrees, the model set it without noticing that the
+EXT_3000's rated maximum in `machine_models.xml` is 300. The editor checks that
+an edit can apply, not that its value is sensible.
+
 ## Extending to a new domain
 
 1. Put the baseline XML in `defaults/` and working copies in `input_files/`.

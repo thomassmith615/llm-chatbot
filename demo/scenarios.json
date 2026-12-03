@@ -1,0 +1,60 @@
+[
+ {
+  "id": "line-b",
+  "title": "Line B runs hot",
+  "turns": [
+   {"say": "Line B keeps running hot with the new resin. Drop the heat 15 degrees on whatever extruder feeds it, and turn on metrics for that line."},
+   {"say": "Do the same for the overflow line."}
+  ]
+ },
+ {
+  "id": "smith",
+  "title": "Smith's machines",
+  "turns": [
+   {"say": "Every machine Smith_J calibrated should log at DEBUG from now on."}
+  ]
+ },
+ {
+  "id": "north",
+  "title": "The north building",
+  "turns": [
+   {"say": "Both lines in the north building should alarm earlier. Set every machine they use to a HIGH alarm threshold."}
+  ]
+ },
+ {
+  "id": "jam",
+  "title": "Make it better",
+  "turns": [
+   {"say": "make it better"},
+   {"say": "The packager keeps jamming. Slow its conveyor down by a fifth."}
+  ]
+ },
+ {
+  "id": "premium",
+  "title": "Premium recipe",
+  "turns": [
+   {"say": "The premium recipe's extruder temperature is a little low. Raise it 10."}
+  ]
+ },
+ {
+  "id": "blade",
+  "title": "A field it lacks",
+  "turns": [
+   {"say": "Set the blade speed on Extruder_A1 to 4000."}
+  ]
+ },
+ {
+  "id": "limit",
+  "title": "Past the rating",
+  "turns": [
+   {"say": "Push Extruder_A1 to 320 degrees."}
+  ]
+ },
+ {
+  "id": "budget",
+  "title": "Faster budget runs",
+  "turns": [
+   {"say": "Cut the budget widget's cycle time by a third and double its batch size."}
+  ]
+ }
+]

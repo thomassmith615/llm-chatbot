@@ -282,17 +282,23 @@ Respond in friendly, conversational prose. No JSON, no operations - just explana
         return f"I had trouble generating an explanation. Error: {e}"
 
 
-def handle_request(user_input, history, context, field_csv, input_dir):
+def handle_request(user_input, history, context, field_csv, input_dir, trace=None):
     """
     Process user request - either explanation or modification.
-    
+
+    With trace, a dict, the request is recorded as it runs: how much context
+    the model was given, and for each attempt what went out, what came back,
+    the operations read from it and why validation refused them, if it did.
+
     Returns:
         tuple: (operations_or_none, response_text, field_index)
     """
     logging.info(f"Processing: '{user_input}'")
-    
+
     # Check if this is a read-only query
     if is_read_query(user_input):
+        if trace is not None:
+            trace["kind"] = "explanation"
         logging.info("Detected read query - generating explanation")
         # Load field index for friendly names in explanation
         from discovery.field_matcher import load_field_index
@@ -318,7 +324,19 @@ def handle_request(user_input, history, context, field_csv, input_dir):
     # session with a traceback.
     state_view = describe_state(input_dir)
 
-    def ask(history_text):
+    if trace is not None:
+        trace.update(
+            kind="edit",
+            context={
+                "objects": len(context["objects"]),
+                "fields": len(field_index),
+                "state_lines": len(state_view.splitlines()),
+                "changed_so_far": bool(context["diffs"]),
+            },
+            attempts=[],
+        )
+
+    def ask(history_text, call):
         return generate_operations(
             user_prompt=user_input,
             diff_context=context["diffs"],
@@ -326,6 +344,7 @@ def handle_request(user_input, history, context, field_csv, input_dir):
             object_index=context["objects"][:20],
             conversation_history=history_text,
             state_view=state_view,
+            trace=call,
         )
 
     # Validated before the summary is built from them: a proposal the model got
@@ -340,8 +359,11 @@ def handle_request(user_input, history, context, field_csv, input_dir):
                 f"\nAssistant (rejected by validation, not shown to the user): {json.dumps(operations)}"
                 f"\nValidator: {rejection}. Correct the operations; use only fields that object has."
             )
+        call = {} if trace is not None else None
+        if call is not None:
+            trace["attempts"].append(call)
         try:
-            llm_response = ask(history_text)
+            llm_response = ask(history_text, call)
         except RuntimeError as e:
             logging.error(f"Model request failed: {e}")
             return None, f"The model did not answer ({e}). Nothing was changed.", field_index
@@ -351,6 +373,9 @@ def handle_request(user_input, history, context, field_csv, input_dir):
         except Exception as e:
             logging.error(f"Failed to parse LLM output: {e}")
             return None, f"Sorry, I had trouble understanding. Error: {e}", field_index
+
+        if call is not None:
+            call["operations"] = operations
 
         if not operations:
             return None, "I'm not sure what to do. Could you clarify?", field_index
@@ -365,6 +390,8 @@ def handle_request(user_input, history, context, field_csv, input_dir):
         except ValueError as e:
             logging.warning(f"Rejected operations (attempt {attempt + 1}): {e}")
             rejection = str(e)
+            if call is not None:
+                call["rejected"] = rejection
 
     if rejection:
         return None, f"I can't apply that: {rejection}. Nothing was changed.", field_index
@@ -372,6 +399,26 @@ def handle_request(user_input, history, context, field_csv, input_dir):
     summary = generate_summary(operations, field_index, context, input_dir)
     
     return operations, summary, field_index
+
+
+def apply_approved(modify_ops, input_dir):
+    """
+    Write approved operations to their files, one at a time.
+
+    Returns:
+        list: One line per operation saying whether it was applied
+    """
+    results = []
+    for op in modify_ops:
+        xml_path = os.path.join(input_dir, op["file"])
+        try:
+            apply_operations(xml_path, [op])
+            results.append(f"✅ Applied to {op['file']}")
+            logging.info(f"Applied {op['op']} to {op['file']}")
+        except Exception as e:
+            results.append(f"❌ Failed on {op['file']}: {e}")
+            logging.error(f"Failed to apply operation: {e}")
+    return results
 
 
 def interactive_session(input_dir, default_dir, field_csv):
@@ -464,19 +511,8 @@ def interactive_session(input_dir, default_dir, field_csv):
             confirm = input("Apply these changes? (yes/no): ").strip().lower()
 
             if confirm in ["yes", "y"]:
-                # Apply operations
-                results = []
-                for op in modify_ops:
-                    xml_path = os.path.join(input_dir, op["file"])
-                    try:
-                        # Apply to file
-                        apply_operations(xml_path, [op])
-                        results.append(f"✅ Applied to {op['file']}")
-                        logging.info(f"Applied {op['op']} to {op['file']}")
-                    except Exception as e:
-                        results.append(f"❌ Failed on {op['file']}: {e}")
-                        logging.error(f"Failed to apply operation: {e}")
-                
+                results = apply_approved(modify_ops, input_dir)
+
                 # Show results
                 for result in results:
                     print(f"  {result}")

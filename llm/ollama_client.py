@@ -27,10 +27,10 @@ MODEL_NAME = os.environ.get("OLLAMA_MODEL", "llama3:latest")  # Must match 'olla
 # Seconds to wait for an answer. A first request also loads the model.
 OLLAMA_TIMEOUT = float(os.environ.get("OLLAMA_TIMEOUT", "180"))
 
-def generate_operations(user_prompt, diff_context, field_context, object_index, conversation_history="", state_view=""):
+def generate_operations(user_prompt, diff_context, field_context, object_index, conversation_history="", state_view="", trace=None):
     """
     Call Ollama LLM to generate XML modification operations.
-    
+
     Args:
         user_prompt: Current user request
         diff_context: Diff between input files and defaults
@@ -38,7 +38,10 @@ def generate_operations(user_prompt, diff_context, field_context, object_index, 
         object_index: List of objects found in XML files
         conversation_history: Previous conversation turns for context (CRITICAL for "both", "yes", etc.)
         state_view: Every named object and its current values (discovery.state_view)
-    
+        trace: Optional dict, filled with exactly what was sent and what came
+            back: both prompts, the reply, the model's reasoning, token counts
+            and time. Used to record sessions (record_demo.py).
+
     Returns:
         str: Raw JSON response from LLM
     """
@@ -146,7 +149,19 @@ Request: {user_prompt}"""
         # Extract the generated text from Ollama's response
         result = response.json()
         llm_output = result.get("response", "")
-        
+
+        if trace is not None:
+            trace.update(
+                model=MODEL_NAME,
+                system=system_prompt,
+                prompt=user_context,
+                response=llm_output,
+                thinking=result.get("thinking") or "",
+                prompt_tokens=result.get("prompt_eval_count"),
+                output_tokens=result.get("eval_count"),
+                seconds=round(result.get("total_duration", 0) / 1e9, 2),
+            )
+
         logging.debug(f"LLM raw output: {llm_output}")
         return llm_output
         
